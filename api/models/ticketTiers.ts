@@ -15,7 +15,7 @@ export class TicketTier extends Model {
   public updatedAt!: Date;
 }
 
-export function initPriceModel(sequelize: Sequelize): void {
+export function initTicketTierModel(sequelize: Sequelize): void {
   TicketTier.init({
     id: {
       type: DataTypes.INTEGER.UNSIGNED,
@@ -33,6 +33,18 @@ export function initPriceModel(sequelize: Sequelize): void {
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: false
     },
+    event_id: {
+      type: DataTypes.INTEGER.UNSIGNED,
+      allowNull: false
+    },
+    ticket_limit: {
+      type: DataTypes.INTEGER.UNSIGNED,
+      allowNull: true
+    },
+    expires: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
     currency_id: {
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: false
@@ -47,9 +59,9 @@ export function initPriceModel(sequelize: Sequelize): void {
     }
   }, {
     sequelize,
-    tableName: 'rsvps',
+    tableName: 'ticket_tiers',
     timestamps: true, // Enable createdAt, updatedAt
   });
 }
 
-export default Price;
+export default TicketTier;
