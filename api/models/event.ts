@@ -1,6 +1,6 @@
 import { Model, DataTypes, Sequelize } from 'sequelize';
 import { Category } from './category';
-import { Price } from './price';
+import { TicketTier } from './ticketTiers';
 
 export class Event extends Model {
   public id!: number;
@@ -19,7 +19,6 @@ export class Event extends Model {
   public end!: Date;
   public visibility!: 'public' | 'private';
   public language!: string;
-  public prices?: Price[];
   public category_id!: Category;
   
   public readonly createdAt!: Date;
@@ -104,13 +103,6 @@ export function initEventModel(sequelize: Sequelize): void {
     language: {
       type: new DataTypes.STRING(64),
       allowNull: false,
-    },
-    prices: {
-      type: DataTypes.DECIMAL,
-      allowNull: true,
-      validate: {
-        isDecimal: true,
-      }
     },
     category_id: {
       type: DataTypes.INTEGER.UNSIGNED,

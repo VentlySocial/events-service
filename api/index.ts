@@ -5,14 +5,12 @@ const app = express();
 app.use(bodyParser.json());
 
 
-require('./public/users.ts')(app);
-require('./public/blocks')(app);
-require('./public/followers')(app);
-require('./public/healthcheck')(app);
+require('./public/currencies.ts')(app);
+require('./public/events')(app);
 
 
 // Start the server
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+  console.log(`Events Service is running on port ${PORT}`);
 });

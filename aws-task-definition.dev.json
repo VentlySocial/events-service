@@ -1,15 +1,14 @@
 {
-    "taskDefinitionArn": "arn:aws:ecs:us-west-2:122610503344:task-definition/user-data-service:2",
+    "taskDefinitionArn": "arn:aws:ecs:us-west-2:122610503344:task-definition/events:service:1",
     "containerDefinitions": [
         {
-            "name": "uevents-service",
-            "image": "122610503344.dkr.ecr.us-west-2.amazonaws.com/vently/user-data-service:efeb608447b98c6848ded5ed10fdc4c1aa7ba4d0",
+            "name": "events-service",
             "cpu": 0,
             "portMappings": [
                 {
-                    "name": "user-data-service-3000-tcp",
-                    "containerPort": 3000,
-                    "hostPort": 3000,
+                    "name": "events-service-3000-tcp",
+                    "containerPort": 3001,
+                    "hostPort": 3001,
                     "protocol": "tcp",
                     "appProtocol": "http"
                 }
@@ -18,7 +17,7 @@
             "environment": [
                 {
                     "name": "rds_host",
-                    "value": "user-data-service-db-cluster-instance-1.cfomiymsiz2p.us-west-2.rds.amazonaws.com"
+                    "value": "events-service-db-cluster.cluster-cfomiymsiz2p.us-west-2.rds.amazonaws.com"
                 },
                 {
                     "name": "env",
@@ -30,13 +29,13 @@
             "secrets": [
                 {
                     "name": "rds_credentials",
-                    "valueFrom": "arn:aws:secretsmanager:us-west-2:122610503344:secret:rds!cluster-1a1cb9c4-5890-4dd2-a71c-e12308d8a94a-6BCoMi"
+                    "valueFrom": "arn:aws:secretsmanager:us-west-2:122610503344:secret:rds!cluster-1a9e61eb-15eb-45b4-8e86-b05c71302d5f-SsQPQG"
                 }
             ],
             "logConfiguration": {
                 "logDriver": "awslogs",
                 "options": {
-                    "awslogs-group": "/ecs/user-data-service",
+                    "awslogs-group": "/ecs/events-service",
                     "mode": "non-blocking",
                     "awslogs-create-group": "true",
                     "max-buffer-size": "25m",
@@ -47,7 +46,7 @@
             "systemControls": []
         }
     ],
-    "family": "user-data-service",
+    "family": "events-service",
     "taskRoleArn": "arn:aws:iam::122610503344:role/ecsTaskExecutionRole",
     "executionRoleArn": "arn:aws:iam::122610503344:role/ecsTaskExecutionRole",
     "networkMode": "awsvpc",
