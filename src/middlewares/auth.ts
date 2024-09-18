@@ -1,0 +1,43 @@
+import { Request, Response, NextFunction } from 'express';
+import jwt from 'jsonwebtoken';
+import config from '../config/config';
+import userService from '../services/userService';
+import { User } from '../models/user';
+
+
+
+export interface AuthenticatedRequest extends Request {
+  user?: User;
+  token?: string
+}
+
+export const authenticate = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+        const token = req.header('Authorization')?.replace('Bearer ', '');
+    
+        if (!token) {
+          throw new Error();
+        }
+    
+        const decoded = await jwt.verify(token, config.jwtSecretKey);
+
+        if (!decoded ||!decoded.sub) { 
+          throw new Error();
+        }
+
+        const userId = typeof decoded.sub === 'string' ? decoded.sub : decoded.sub();
+        const user = await userService.getUser(userId);
+    
+        if (!user) {
+          throw new Error();
+        }
+    
+        req.user = user;
+        req.token = token;
+        next();
+      } catch (error) {
+        res.status(401).json({ message: 'Please authenticate' });
+      }
+};
+
+export default authenticate;
