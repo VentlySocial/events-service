@@ -1,5 +1,6 @@
 import { Sequelize } from 'sequelize';
 
+
 let sequelize: Sequelize;
 
 if (process.env.env === 'local') {
@@ -7,10 +8,12 @@ if (process.env.env === 'local') {
     dialect: 'sqlite',
     storage: './database.sqlite'
   });
+
   sequelize.sync();
 }
 else {
   const rdsCredentials = JSON.parse(process.env.rds_credentials || '{}');
+
   sequelize = new Sequelize({
     dialect: 'mysql',
     host: process.env.rds_host || 'localhost',
@@ -19,6 +22,7 @@ else {
     password: rdsCredentials.password,
     database: "events-service"
   });
+
 }
 
 
