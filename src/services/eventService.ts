@@ -5,7 +5,7 @@ import { Currency } from '../models/currency';
 import { Op } from 'sequelize'; // Add this import
 import { LRUCache } from 'lru-cache';
 
-class EventService {
+export class EventService {
 
     private uuidCache = new LRUCache<string, number>({
         max: 1000000
@@ -35,7 +35,7 @@ class EventService {
     }
 
     
-    async getMyEvents(userId: number) {
+    async getMyEvents(userId: string) {
         try {
             const events = await Event.findAll({
                 where: {
@@ -48,7 +48,7 @@ class EventService {
         }
     }
 
-    async getEvent(id: string) {
+    async getEvent(id: number) {
         try {
             const event = await Event.findByPk(id);
             return event;
@@ -163,5 +163,4 @@ class EventService {
     }
 }
 
-const eventService = new EventService();
-export { eventService };
+export const eventService = new EventService();
