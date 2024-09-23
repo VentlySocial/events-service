@@ -6,8 +6,8 @@ export class Event extends Model {
   public id!: number;
   public uuid!: string;
   public short_url!: string;
-  public user_id!: number;
-  public business_id?: number;
+  public user_id!: string;
+  public organization_id?: string;
   public name!: string;
   public latitude!: number;
   public longitude!: number;
@@ -16,8 +16,9 @@ export class Event extends Model {
   public photo_id?: number;
   public photo_blurhash?: string;
   public start!: Date;
-  public end!: Date;
+  public end?: Date;
   public visibility!: 'public' | 'private';
+  public eventInvitationTypeId!: number;
   public language!: string;
   public category_id!: Category;
   
@@ -42,11 +43,11 @@ export function initEventModel(sequelize: Sequelize): void {
       allowNull: false
     },
     user_id: {
-      type: DataTypes.INTEGER.UNSIGNED,
+      type: DataTypes.STRING,
       allowNull: false,
     },
-    business_id: {
-      type: DataTypes.INTEGER.UNSIGNED,
+    organization_id: {
+      type: DataTypes.STRING,
       allowNull: true,
     },
     name: {
@@ -91,10 +92,14 @@ export function initEventModel(sequelize: Sequelize): void {
     },
     end: {
       type: DataTypes.DATE,
-      allowNull: false,
+      allowNull: true,
       validate: {
         isDate: true
       }
+    },
+    eventInvitationTypeId: {
+      type: DataTypes.INTEGER.UNSIGNED,
+      allowNull: false,
     },
     visibility: {
       type: DataTypes.ENUM('public', 'private', 'protected'),

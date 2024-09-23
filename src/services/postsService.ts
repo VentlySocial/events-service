@@ -1,0 +1,186 @@
+import { Post } from '../models/post';
+import { Op } from 'sequelize';
+import { PostLike } from '../models/postLike';
+
+export class PostsService {
+
+    private postLikeCountCache: { [key: number]: number } = {};
+    private childPostCountCache: { [key: number]: number } = {};
+    private hasLikedPostCache: { [key: string]: boolean } = {};
+
+    async hasLikedPost(postId: number, userId: string): Promise<boolean> {
+        const cacheKey = `${postId}-${userId}`;
+        if (this.hasLikedPostCache[cacheKey] !== undefined) {
+            return this.hasLikedPostCache[cacheKey];
+        }
+
+        try {
+            const postLike = await PostLike.findOne({
+                where: { postId, userId }
+            });
+            const result = postLike !== null;
+            this.hasLikedPostCache[cacheKey] = result;
+            return result;
+        } catch (error: any) {
+            throw new Error(`Error checking if post is liked: ${error.message}`);
+        }
+    }
+
+
+    async getPostLikeCount(postId: number): Promise<number> {
+        if (this.postLikeCountCache[postId]) {
+            return this.postLikeCountCache[postId];
+        }
+
+        try {
+            const count = await PostLike.count({
+                where: { postId }
+            });
+            this.postLikeCountCache[postId] = count;
+            return count;
+        } catch (error: any) {
+            throw new Error(`Error fetching like count: ${error.message}`);
+        }
+    }
+
+    async likePost(postId: number, userId: string): Promise<number> {
+        try {
+            const postLike = await PostLike.create({ postId, userId });
+            // Invalidate the cache for the post like count
+            delete this.postLikeCountCache[postId];
+            delete this.hasLikedPostCache[`${postId}-${userId}`];
+            return this.getPostLikeCount(postId);
+        } catch (error: any) {
+            throw new Error(`Error liking post: ${error.message}`);
+        }
+    }
+
+    async unlikePost(postId: number, userId: string): Promise<number> {
+        try {
+            const result = await PostLike.destroy({
+                where: { postId, userId }
+            });
+            // Invalidate the cache for the post like count
+            delete this.postLikeCountCache[postId];
+            delete this.hasLikedPostCache[`${postId}-${userId}`];
+            return this.getPostLikeCount(postId);
+        } catch (error: any) {
+            throw new Error(`Error unliking post: ${error.message}`);
+        }
+    }
+
+    async getPostComments(postId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
+        return await Post.findAll({
+            where: { parentId: postId },
+            limit,
+            offset,
+            order: [['postedOn', 'DESC']]
+        });
+    }
+
+    async createPost(postData: Partial<Post>): Promise<Post> {
+        return await Post.create(postData);
+    }
+
+    async getPostById(id: number): Promise<Post | null> {
+        return await Post.findByPk(id);
+    }
+
+    async getPostByUuid(uuid: string): Promise<Post | null> {
+        return await Post.findOne({ where: { uuid } });
+    }
+
+    async updatePost(id: number, updateData: Partial<Post>): Promise<[number, Post[]]> {
+        return await Post.update(updateData, { where: { id }, returning: true });
+    }
+
+    async deletePost(id: number): Promise<number> {
+        return await Post.destroy({ where: { id } });
+    }
+
+    async getPostsByUserId(userId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
+        return await Post.findAll({
+            where: { userId },
+            limit,
+            offset,
+            order: [['postedOn', 'DESC']]
+        });
+    }
+
+    async getPostsByEventId(eventId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
+        return await Post.findAll({
+            where: { eventId },
+            limit,
+            offset,
+            order: [['postedOn', 'DESC']]
+        });
+    }
+
+    async searchPosts(query: string, limit: number = 10, offset: number = 0): Promise<Post[]> {
+        return await Post.findAll({
+            where: {
+                text: {
+                    [Op.like]: `%${query}%`
+                }
+            },
+            limit,
+            offset,
+            order: [['postedOn', 'DESC']]
+        });
+    }
+
+
+
+    async getPostsByCity(cityId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
+        return await Post.findAll({
+            where: { cityId },
+            limit,
+            offset,
+            order: [['postedOn', 'DESC']]
+        });
+    }
+
+    async getChildPostCount(postId: number): Promise<number> {
+        if (this.childPostCountCache[postId] !== undefined) {
+            return this.childPostCountCache[postId];
+        }
+
+        const count = await Post.count({ where: { parentId: postId } });
+        this.childPostCountCache[postId] = count;
+        return count;
+    }
+
+    async searchPostsByCity(cityId: number, query: string, limit: number = 10, offset: number = 0): Promise<Post[]> {
+        return await Post.findAll({
+            where: {
+                cityId,
+                text: {
+                    [Op.like]: `%${query}%`
+                }
+            },
+            limit,
+            offset,
+            order: [['postedOn', 'DESC']]
+        });
+    }
+
+    async getPostsByEvent(eventId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
+        return await Post.findAll({
+            where: { eventId },
+            limit,
+            offset,
+            order: [['postedOn', 'DESC']]
+        });
+    }
+
+    async getPostsByUser(userId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
+        return await Post.findAll({
+            where: { userId },
+            limit,
+            offset,
+            order: [['postedOn', 'DESC']]
+        });
+    }
+}
+
+export const postsService = new PostsService();

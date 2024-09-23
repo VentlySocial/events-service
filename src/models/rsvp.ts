@@ -2,7 +2,7 @@ import { Model, DataTypes, Sequelize } from 'sequelize';
 import { Event } from './event';  // Adjust the path as necessary
 
 export class RSVP extends Model {
-  public user_id!: number;
+  public user_id!: string;
   public event_id!: number;
   public ticket_tier_id?: number;
   public stripe_transaction_id?: string;
@@ -13,7 +13,7 @@ export class RSVP extends Model {
 export function initRsvpModel(sequelize: Sequelize): void {
   RSVP.init({
     user_id: {
-      type: DataTypes.INTEGER.UNSIGNED,
+      type: DataTypes.STRING,
       allowNull: false,
       primaryKey: true
     },
