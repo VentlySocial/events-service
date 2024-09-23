@@ -1,0 +1,19 @@
+meta {
+  name: Delete post
+  type: http
+  seq: 1
+}
+
+delete {
+  url: {{BASE_URL}}/posts/:uuid
+  body: none
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}

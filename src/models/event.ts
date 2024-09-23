@@ -5,22 +5,23 @@ import { TicketTier } from './ticketTiers';
 export class Event extends Model {
   public id!: number;
   public uuid!: string;
-  public short_url!: string;
-  public user_id!: string;
-  public organization_id?: string;
+  public shortUrl!: string;
+  public userId!: string;
+  public organizationId?: string;
+  public cityId!: number;
   public name!: string;
   public latitude!: number;
   public longitude!: number;
   public location_label!: string;
   public description?: string;
-  public photo_id?: number;
-  public photo_blurhash?: string;
+  public photoId?: number;
+  public photoBlurhash?: string;
   public start!: Date;
   public end?: Date;
   public visibility!: 'public' | 'private';
   public eventInvitationTypeId!: number;
   public language!: string;
-  public category_id!: Category;
+  public categoryId!: Category;
   
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
@@ -38,15 +39,15 @@ export function initEventModel(sequelize: Sequelize): void {
       defaultValue: DataTypes.UUIDV4,
       allowNull: false
     },
-    short_url: {
+    shortUrl: {
       type: DataTypes.STRING,
       allowNull: false
     },
-    user_id: {
+    userId: {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    organization_id: {
+    organizationId: {
       type: DataTypes.STRING,
       allowNull: true,
     },
@@ -79,7 +80,7 @@ export function initEventModel(sequelize: Sequelize): void {
       type: new DataTypes.TEXT,
       allowNull: true,
     },
-    photo_id: {
+    photoId: {
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: true,
     },
@@ -109,7 +110,7 @@ export function initEventModel(sequelize: Sequelize): void {
       type: new DataTypes.STRING(64),
       allowNull: false,
     },
-    category_id: {
+    categoryId: {
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: false,
     },

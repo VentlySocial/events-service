@@ -1,0 +1,24 @@
+meta {
+  name: Get posts for organization
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{BASE_URL}}/organizations/:uuid/posts
+  body: none
+  auth: bearer
+}
+
+params:query {
+  limit: 10
+  offset: 0
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}

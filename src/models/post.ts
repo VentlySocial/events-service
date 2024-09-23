@@ -15,6 +15,7 @@ export class Post extends Model {
     public postTypeId!: number;
     public eventId?: number | null;
     public cityId!: number;
+    public organizationId?: number | null;
 }
 
 export function initPostModel(sequelize: Sequelize): void {
@@ -67,6 +68,10 @@ export function initPostModel(sequelize: Sequelize): void {
         cityId: {
             type: DataTypes.INTEGER.UNSIGNED,
             allowNull: false
+        },
+        organizationId: {
+            type: DataTypes.INTEGER.UNSIGNED,
+            allowNull: true
         }
     }, {
         sequelize,

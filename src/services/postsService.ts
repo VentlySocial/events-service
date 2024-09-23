@@ -98,6 +98,10 @@ export class PostsService {
         return await Post.destroy({ where: { id } });
     }
 
+    async deletePostByUuid(uuid: string): Promise<number> {
+        return await Post.destroy({ where: { uuid } });
+    }
+
     async getPostsByUserId(userId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
         return await Post.findAll({
             where: { userId },
@@ -173,7 +177,7 @@ export class PostsService {
         });
     }
 
-    async getPostsByUser(userId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
+    async getPostsByUser(userId: string, limit: number = 10, offset: number = 0): Promise<Post[]> {
         return await Post.findAll({
             where: { userId },
             limit,

@@ -1,0 +1,24 @@
+meta {
+  name: Get post comments
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{BASE_URL}}/posts/:uuid/comments
+  body: none
+  auth: bearer
+}
+
+params:query {
+  limit: 10
+  offset: 0
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
