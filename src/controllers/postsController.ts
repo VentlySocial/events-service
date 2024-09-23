@@ -1,12 +1,29 @@
 import { Request, Response } from 'express';
 import { postsService } from '../services/postsService';
 import { Post, translatePost, translatePosts } from '../models/post';
+import { NewPost } from '../models/newpost';
+import { AuthenticatedRequest } from '../middlewares/auth';
+import { v4 as uuidv4 } from 'uuid';
+import { citiesService } from '../services/citiesService';
+import { eventService } from '../services/eventService';
 
 export class PostsController {
-  async createPost(req: Request, res: Response) {
+  async createCityPost(req: AuthenticatedRequest, res: Response) {
     try {
-      const post = await postsService.createPost(req.body);
-      const createdPost = await postsService.getPostById(post.id);
+      const cityUuid = req.params.uuid;
+
+      const city = await citiesService.getCityByUuid(cityUuid);
+
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
+
+      const newPost: NewPost = req.body;
+
+      const post = new Post({ text: newPost.text, userId: req.user!.id, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: city.id, postedOn: new Date(), postTypeId: 1, uuid: uuidv4(), parentId: null, eventId: null, organizationId: null });
+
+      const createdPost = await postsService.createPost(post);
+
       if (createdPost) {
         res.status(201).json(translatePost(createdPost));
       } else {
@@ -17,9 +34,67 @@ export class PostsController {
     }
   }
 
+  async createEventPost(req: AuthenticatedRequest, res: Response) {
+    try {
+      const eventUuid = req.params.uuid;
+      const eventId = await eventService.getEventIdByUuid(eventUuid);
+      if (!eventId) {
+        return res.status(404).json({ error: 'Event not found' });
+      }
+      const event = await eventService.getEvent(eventId);
+      if (!event) {
+        return res.status(404).json({ error: 'Event not found' });
+      }
+      const newPost: NewPost = req.body;
+
+      const post = new Post({ text: newPost.text, userId: req.user!.id, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: event.cityId, postedOn: new Date(), postTypeId: 1, uuid: uuidv4(), parentId: null, eventId: eventId, organizationId: event.organizationId });
+
+      const createdPost = await postsService.createPost(post);
+      if (createdPost) {
+        res.status(201).json(translatePost(createdPost));
+      } else {
+        res.status(404).json({ error: 'Post not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to create post' });
+    }
+  }
+
+  async createPostComment(req: AuthenticatedRequest, res: Response) {
+    try {
+      const postUuid = req.params.uuid;
+
+      const parentPost = await postsService.getPostByUuid(postUuid);
+      if (!parentPost) {
+        return res.status(404).json({ error: 'Post not found' });
+      }
+
+      const newPost: NewPost = req.body;
+
+      const post = new Post({ text: newPost.text, userId: req.user!.id, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: parentPost.cityId, postedOn: new Date(), postTypeId: 2, uuid: uuidv4(), parentId: parentPost.id, eventId: parentPost.eventId, organizationId: parentPost.organizationId });
+
+      const createdPost = await postsService.createPost(post);
+      if (createdPost) {
+        res.status(201).json(translatePost(createdPost));
+      } else {
+        res.status(404).json({ error: 'Post not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to create post' });
+    }
+  }
+
+  async createOrganizationPost(req: AuthenticatedRequest, res: Response) {
+
+  }
+
+  async getPostsByOrganization(req: Request, res: Response) {
+
+  }
+
   async getPostById(req: Request, res: Response) {
     try {
-      const post = await postsService.getPostById(Number(req.params.id));
+      const post = await postsService.getPostByUuid(req.params.uuid);
       if (post) {
         res.json(translatePost(post));
       } else {
@@ -30,22 +105,16 @@ export class PostsController {
     }
   }
 
-  async updatePost(req: Request, res: Response) {
+  async deletePost(req: AuthenticatedRequest, res: Response) {
     try {
-      const [updatedCount, updatedPosts] = await postsService.updatePost(Number(req.params.id), req.body);
-      if (updatedCount > 0) {
-        res.json(updatedPosts[0]);
-      } else {
-        res.status(404).json({ error: 'Post not found' });
+      const post = await postsService.getPostByUuid(req.params.uuid);
+      if (!post) {
+        return res.status(404).json({ error: 'Post not found' });
       }
-    } catch (error) {
-      res.status(500).json({ error: 'Failed to update post' });
-    }
-  }
-
-  async deletePost(req: Request, res: Response) {
-    try {
-      const deletedCount = await postsService.deletePost(Number(req.params.id));
+      if (post.userId !== req.user!.uuid) {
+        return res.status(403).json({ error: 'You are not authorized to delete this post' });
+      }
+      const deletedCount = await postsService.deletePostByUuid(req.params.uuid);
       if (deletedCount > 0) {
         res.status(204).send();
       } else {
@@ -58,9 +127,16 @@ export class PostsController {
 
   async getPostsByCity(req: Request, res: Response) {
     try {
-      const { cityId, limit, offset } = req.query;
+      const { limit, offset } = req.query;
+      const cityUuid = req.params.uuid;
+
+      const city = await citiesService.getCityByUuid(cityUuid);
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
+
       const posts = await postsService.getPostsByCity(
-        Number(cityId),
+        city.id,
         Number(limit) || 10,
         Number(offset) || 0
       );
@@ -72,9 +148,14 @@ export class PostsController {
 
   async getPostsByEvent(req: Request, res: Response) {
     try {
-      const { eventId, limit, offset } = req.query;
+      const eventUuid = req.params.uuid;
+      const { limit, offset } = req.query;
+      const eventId = await eventService.getEventIdByUuid(eventUuid);
+      if (!eventId) {
+        return res.status(404).json({ error: 'Event not found' });
+      }
       const posts = await postsService.getPostsByEvent(
-        Number(eventId),
+        eventId,
         Number(limit) || 10,
         Number(offset) || 0
       );
@@ -86,9 +167,11 @@ export class PostsController {
 
   async getPostsByUser(req: Request, res: Response) {
     try {
-      const { userId, limit, offset } = req.query;
+      const userUuid = req.params.uuid;
+      const { limit, offset } = req.query;
+
       const posts = await postsService.getPostsByUser(
-        Number(userId),
+        userUuid,
         Number(limit) || 10,
         Number(offset) || 0
       );
@@ -120,9 +203,14 @@ export class PostsController {
 
   async getPostComments(req: Request, res: Response) {
     try {
-      const { postId, limit, offset } = req.query;
-      const comments = await postsService.getPostComments(
-        Number(postId),
+      const postUuid = req.params.uuid;
+      const { limit, offset } = req.query;
+      const post = await postsService.getPostByUuid(postUuid);
+      if (!post) {
+        return res.status(404).json({ error: 'Post not found' });
+      }
+      await postsService.getPostComments(
+        post.id,
         Number(limit) || 10,
         Number(offset) || 0
       ).then(comments => {
