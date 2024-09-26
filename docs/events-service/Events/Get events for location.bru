@@ -1,0 +1,24 @@
+meta {
+  name: Get events for location
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/events?cityId&past=true&attending=true&hosting=true&lat=-40&lon=40&categoryId=1&keyword&offset=0&limit=10
+  body: none
+  auth: none
+}
+
+params:query {
+  cityId: 
+  past: true
+  attending: true
+  hosting: true
+  lat: -40
+  lon: 40
+  categoryId: 1
+  keyword: 
+  offset: 0
+  limit: 10
+}

@@ -6,7 +6,7 @@ export class Event extends Model {
   public id!: number;
   public uuid!: string;
   public shortUrl!: string;
-  public userId!: string;
+  public userId?: string;
   public organizationId?: string;
   public cityId!: number;
   public name!: string;
