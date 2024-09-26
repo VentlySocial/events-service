@@ -1,0 +1,23 @@
+meta {
+  name: Invite event cohost
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}/events/:uuid/cohosts
+  body: json
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {"userId": ""}
+}
