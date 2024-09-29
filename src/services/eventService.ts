@@ -34,37 +34,10 @@ export class EventService {
         }
     }
 
-    
-    async getMyEvents(userId: string) {
-        try {
-            const events = await Event.findAll({
-                where: {
-                    user_id: userId
-                }
-            });
-            return events;
-        } catch (error: any) {
-            throw new Error(error.message);
-        }
-    }
-
     async getEvent(id: number) {
         try {
             const event = await Event.findByPk(id);
             return event;
-        } catch (error: any) {
-            throw new Error(error.message);
-        }
-    }
-
-    async getUpcomingEvents() {
-        try {
-            const events = await Event.findAll({
-                where: { start: { [Op.gte]: new Date() } },
-                order: [['start', 'ASC']],
-                limit: 10
-            });
-            return events;
         } catch (error: any) {
             throw new Error(error.message);
         }
@@ -102,63 +75,6 @@ export class EventService {
             return { message: 'Event deleted' };
         } catch (error: any) {
             throw new Error(error.message);
-        }
-    }
-
-    async rsvpEvent(eventId: number, userId: number) {
-        try {
-            const event = await Event.findByPk(eventId);
-            if (!event) {
-                throw new Error('Event not found');
-            }
-            const rsvp = await RSVP.create({ event_id: eventId, user_id: userId });
-            return { message: 'RSVP successful', rsvp };
-        } catch (error: any) {
-            throw new Error(error.message);
-        }
-    }
-
-    async createTicketTier(priceData: any) {
-        try {
-            const newPrice = await TicketTier.create(priceData);
-            return newPrice;
-        } catch (error: any) {
-            throw new Error(`Error creating price: ${error.message}`);
-        }
-    }
-
-    async getTicketTiers(eventId: number) {
-        try {
-            const price = await TicketTier.findAll({
-                where: {
-                 event_id: eventId
-                }
-            });
-            return price;
-        } catch (error: any) {
-            throw new Error(`Error fetching price: ${error.message}`);
-        }
-    }
-
-    async deleteTicketTier(ticketTierId: number) {
-        try {
-            const result = await TicketTier.destroy({
-                where: {
-                    id: ticketTierId
-                }
-            });
-            return result;
-        } catch (error: any) {
-            throw new Error(`Error deleting price: ${error.message}`);
-        }
-    }
-
-    async getCurrencies() {
-        try {
-            const currencies = await Currency.findAll({});
-            return currencies;
-        } catch (error: any) {
-            throw new Error(`Error fetching currency: ${error.message}`);
         }
     }
 }

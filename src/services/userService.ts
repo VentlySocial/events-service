@@ -5,16 +5,31 @@ import systemAuthToken from '../utils/systemAuthToken';
 import { LRUCache } from 'lru-cache';
 import { User } from '../models/user';
 class UserService {
-    private cache: NodeCache;
+    private userCache: LRUCache<string, User>;
+    private organizationsForUserCache: LRUCache<string, string[]>;
 
     constructor() {
-        this.cache = new NodeCache({ stdTTL: 300 }); // Cache for 5 minutes
-    } 
+        this.userCache = new LRUCache<string, User>({ max: 10000, ttl: 1000 * 60 * 1 });
+        this.organizationsForUserCache = new LRUCache<string, string[]>({ max: 100000, ttl: 1000 * 60 * 1 });
+    }
 
-    
+    async getUserOrganizationIds(uuid: string): Promise<string[]> {
+        const cachedOrganizationIds = this.organizationsForUserCache.get(uuid);
+        if (cachedOrganizationIds) {
+            return cachedOrganizationIds;
+        }
+        const response = await axios.get(`${services.userDataServiceUrl}/internal/users/${uuid}/organizations`, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+        const organizationIds = response.data.map((organization: any) => organization.uuid);
+        this.organizationsForUserCache.set(uuid, organizationIds);
+        return organizationIds;
+    }
 
-    async getUser(uuid: string) : Promise<User> {
-        const cachedUser = this.cache.get<User>(uuid);
+    async getUser(uuid: string): Promise<User> {
+        const cachedUser = this.userCache.get(uuid);
         if (cachedUser) {
             return cachedUser;
         }
@@ -26,7 +41,7 @@ class UserService {
                 }
             });
             const user: User = response.data;
-            this.cache.set(uuid, user);
+            this.userCache.set(uuid, user);
             return user;
         } catch (error) {
             throw new Error(`Failed to fetch user: ${error}`);
@@ -34,7 +49,15 @@ class UserService {
     }
 
     async cacheUsers(uuids: string[]) {
-        const cachedUsers = this.cache.mget<User>(uuids);
+
+        const cachedUsers: { [key: string]: User } = {};
+        for (const uuid of uuids) {
+            const cachedUser = this.userCache.get(uuid);
+            if (cachedUser) {
+                cachedUsers[uuid] = cachedUser;
+            }
+        }
+
         const uncachedUsers = uuids.filter(uuid => !cachedUsers[uuid]);
 
         if (uncachedUsers.length > 0) {
@@ -44,8 +67,7 @@ class UserService {
                 }
             });
             const users: User[] = response.data;
-            const cacheEntries = users.map(user => ({ key: user.uuid, val: user }));
-            this.cache.mset(cacheEntries);  
+            users.map(user => { this.userCache.set(user.uuid, user); });
         }
     }
 }

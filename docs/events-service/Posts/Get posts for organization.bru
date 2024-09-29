@@ -5,14 +5,9 @@ meta {
 }
 
 get {
-  url: {{BASE_URL}}/organizations/:uuid/posts
+  url: {{BASE_URL}}organizations/:uuid/posts
   body: none
   auth: bearer
-}
-
-params:query {
-  limit: 10
-  offset: 0
 }
 
 params:path {

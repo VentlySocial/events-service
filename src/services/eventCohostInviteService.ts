@@ -47,4 +47,19 @@ export class EventCohostInviteService {
             throw new Error(error.message);
         }
     }
+
+    async respondToInvite(inviteId: number, status: string): Promise<void> {        
+        try {
+            const invite = await EventCohostInvite.findByPk(inviteId);
+            if (!invite) {
+                throw new Error('Invite not found');
+            }
+            await invite.update({ status });
+        } catch (error: any) {
+            throw new Error(error.message);
+        }
+    }
 }
+
+const eventCohostInviteService = new EventCohostInviteService();
+export default eventCohostInviteService;

@@ -1,5 +1,5 @@
 import { City } from '../models/city';
-import { Op } from 'sequelize';
+
 
 export class CitiesService {
 

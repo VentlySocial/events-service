@@ -1,6 +1,6 @@
 import { RsvpRequest } from '../models/rsvpRequest'; // Adjust the path as necessary
-
-export class RsvpRequestService {
+import { rsvpService } from './rsvpService';
+class RsvpRequestService {
 
     async createRsvpRequest(eventId: number, userId: string): Promise<RsvpRequest> {
         try {
@@ -49,4 +49,20 @@ export class RsvpRequestService {
             throw new Error(error.message);
         }
     }
+
+    async respondToRsvpRequest(eventId: string, userId: string, accepted: boolean) {
+        try {
+            // Remove the RSVP request
+            await rsvpRequestService.removeRsvpRequest(Number(eventId), userId);
+
+            if (accepted) {
+                // If accepted, create an RSVP
+                await rsvpService.rsvp(eventId, userId, 'attending');
+            }
+        } catch (error: any) {
+            throw new Error(`Failed to respond to RSVP request: ${error.message}`);
+        }
+    }
 }
+
+export const rsvpRequestService = new RsvpRequestService();

@@ -5,8 +5,8 @@ meta {
 }
 
 put {
-  url: {{BASE_URL}}/events/:uuid/rsvps
-  body: none
+  url: {{BASE_URL}}events/:uuid/rsvps
+  body: json
   auth: bearer
 }
 
@@ -16,4 +16,8 @@ params:path {
 
 auth:bearer {
   token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {"status": "going,notgoing"}
 }

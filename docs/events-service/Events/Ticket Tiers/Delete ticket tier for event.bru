@@ -1,0 +1,30 @@
+meta {
+  name: Delete ticket tier for event
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{BASE_URL}}events/:uuid/ticket_tiers
+  body: json
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {
+    "label": "",
+    "description": "",
+    "ticket_limit": 0,
+    "expires": "",
+    "currency_id": 1,
+    "price": 0.0
+  }
+}
