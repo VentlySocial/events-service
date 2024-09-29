@@ -2,15 +2,13 @@ import { Sequelize } from 'sequelize';
 import config from './config';
 let sequelize: Sequelize;
 
-console.log(process.env.env);
-
 if (process.env.env === 'local') {
   sequelize = new Sequelize({
     dialect: 'sqlite',
     storage: './database.sqlite'
   });
 
-  sequelize.sync({force: true});
+  sequelize.sync();
 }
 else {
   const rdsCredentials = JSON.parse(process.env.rds_credentials || '{}');
