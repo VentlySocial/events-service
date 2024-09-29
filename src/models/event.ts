@@ -3,6 +3,18 @@ import { Category } from './category';
 import { TicketTier } from './ticketTiers';
 import { rsvpService } from '../services/rsvpService';
 import sequelize from '../config/db';
+import { ShortUrlEncoder } from '../utils/shortUrls';
+
+export enum EventVisibility {
+  PUBLIC = 0,
+  INVITE_ONLY = 1
+}
+
+export enum RSVPType {
+  OPEN = 0,
+  REQUEST_TO_JOIN = 1
+}
+
 export class Event extends Model {
   public id!: number;
   public uuid!: string;
@@ -11,6 +23,7 @@ export class Event extends Model {
   public organizationId?: string;
   public cityId!: number;
   public name!: string;
+  public language!: string;
   public latitude!: number;
   public longitude!: number;
   public location_label!: string;
@@ -19,9 +32,8 @@ export class Event extends Model {
   public photoBlurhash?: string;
   public start!: Date;
   public end?: Date;
-  public visibility!: 'public' | 'private';
-  public eventInvitationTypeId!: number;
-  public language!: string;
+  public visibility!: EventVisibility;
+  public rsvpType!: RSVPType;
   public categoryId!: Category;
 
   public readonly createdAt!: Date;
@@ -172,6 +184,11 @@ export async function translateEvents(events: Event[], userId?: string) {
 
   return await Promise.all(events.map(async event => { return translateEvent(event, userId) }));
 
+}
+
+export async function getShortUrl(eventId: number) {
+  const shortUrl = ShortUrlEncoder.encode(eventId);
+  return shortUrl;
 }
 
 export default Event;

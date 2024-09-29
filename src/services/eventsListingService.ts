@@ -1,10 +1,31 @@
 import { Op } from 'sequelize';
-import { Event } from '../models/event';
+import { Event, EventVisibility } from '../models/event';
 import { EventCohost } from '../models/eventCohost';
 import { RSVP } from '../models/rsvp';
 import userService from './userService';
 
 export class EventsListingService {
+
+    async getPublicEvents(limit: number, offset: number, past: boolean, keyword: string, categoryId: number, cityId: number) {
+        try {
+            const events = await Event.findAll({
+                where: {
+                    visibility: EventVisibility.PUBLIC,
+                    ...(past ? { event_end_date: { [Op.lte]: new Date() } } : { event_end_date: { [Op.gte]: new Date() } }),
+                    ...(keyword ? { title: { [Op.like]: `%${keyword}%` } } : {}),
+                    ...(categoryId ? { category_id: categoryId } : {}),
+                    ...(cityId ? { city_id: cityId } : {})
+                },
+                limit: limit,
+                offset: offset,
+                order: [['event_start_date', 'DESC']]
+            });
+            return events;
+        } catch (error: any) {
+            throw new Error(`Error fetching public events: ${error.message}`);
+        }
+    }
+
     async getEventsUserRSVPedTo(userId: string, limit: number, offset: number, past: boolean, keyword: string, categoryId: number, cityId: number) {
         try {
             const events = await Event.findAll({

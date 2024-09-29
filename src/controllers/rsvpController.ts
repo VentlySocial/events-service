@@ -2,10 +2,24 @@ import { AuthenticatedRequest } from '../middlewares/auth';
 import { NextFunction, Response } from 'express';
 import { rsvpService } from '../services/rsvpService';
 import { rsvpRequestService } from '../services/rsvpRequestService';
+import { eventService } from '../services/eventService';
+import { RSVPStatus } from '../models/rsvp';
+import { RSVPType } from '../models/event';
 
 export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const { eventId, userId } = req.body;
     try {
+
+        const event = await eventService.getEvent(eventId);
+        if (!event) {
+            return res.status(404).json({ message: 'Event not found' });
+        }
+
+        if (event.rsvpType === RSVPType.OPEN) {
+            rsvpService.rsvp(eventId, userId, RSVPStatus.GOING);
+        } else if (event.rsvpType === RSVPType.REQUEST_TO_JOIN) {
+        }
+
         const newRsvpRequest = await rsvpRequestService.createRsvpRequest(eventId, userId);
         res.status(201).json(newRsvpRequest);
     } catch (error: any) {

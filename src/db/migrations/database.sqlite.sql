@@ -28,9 +28,7 @@ CREATE TABLE `event_cohost_invites` (
     `eventId` INT UNSIGNED NOT NULL,
     `userId` VARCHAR(255) NOT NULL,
     `createdAt` DATETIME NOT NULL,
-    `updatedAt` DATETIME NOT NULL,
-    FOREIGN KEY (`eventId`) REFERENCES `events` (`id`),
-    FOREIGN KEY (`userId`) REFERENCES `users` (`id`)
+    `updatedAt` DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `event_cohosts`;
@@ -40,10 +38,7 @@ CREATE TABLE `event_cohosts` (
     `userId` VARCHAR(255),
     `organizationId` VARCHAR(255),
     `createdAt` DATETIME NOT NULL,
-    `updatedAt` DATETIME NOT NULL,
-    FOREIGN KEY (`eventId`) REFERENCES `events` (`id`),
-    FOREIGN KEY (`organizationId`) REFERENCES `organizations` (`id`),
-    FOREIGN KEY (`userId`) REFERENCES `users` (`id`)
+    `updatedAt` DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `events`;
@@ -74,8 +69,7 @@ CREATE TABLE `post_likes` (
     `postId` INT UNSIGNED NOT NULL,
     `userId` VARCHAR(255) NOT NULL,
     `createdAt` DATETIME NOT NULL,
-    `updatedAt` DATETIME NOT NULL,
-    FOREIGN KEY (`postId`) REFERENCES `posts` (`id`)
+    `updatedAt` DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `posts`;
@@ -102,9 +96,7 @@ CREATE TABLE `rsvp_requests` (
     `eventId` INT UNSIGNED NOT NULL,
     `userId` VARCHAR(255) NOT NULL,
     `createdAt` DATETIME NOT NULL,
-    `updatedAt` DATETIME NOT NULL,
-    FOREIGN KEY (`eventId`) REFERENCES `events` (`id`),
-    FOREIGN KEY (`userId`) REFERENCES `users` (`id`)
+    `updatedAt` DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `rsvps`;
@@ -132,5 +124,16 @@ CREATE TABLE `ticket_tiers` (
     `createdAt` DATETIME NOT NULL,
     `updatedAt` DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `invitations` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `event_id` INT NOT NULL,
+  `inviter_id` VARCHAR(255) NOT NULL,
+  `invitee_id` VARCHAR(255) NOT NULL,
+  `email` VARCHAR(255),
+  `createdAt` DATETIME NOT NULL,
+  `updatedAt` DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 COMMIT;

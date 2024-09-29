@@ -1,3 +1,4 @@
+import { RSVPStatus } from '../models/rsvp';
 import { RsvpRequest } from '../models/rsvpRequest'; // Adjust the path as necessary
 import { rsvpService } from './rsvpService';
 class RsvpRequestService {
@@ -50,14 +51,14 @@ class RsvpRequestService {
         }
     }
 
-    async respondToRsvpRequest(eventId: string, userId: string, accepted: boolean) {
+    async respondToRsvpRequest(eventId: number, userId: string, accepted: boolean) {
         try {
             // Remove the RSVP request
-            await rsvpRequestService.removeRsvpRequest(Number(eventId), userId);
+            await rsvpRequestService.removeRsvpRequest(eventId, userId);
 
             if (accepted) {
                 // If accepted, create an RSVP
-                await rsvpService.rsvp(eventId, userId, 'attending');
+                await rsvpService.rsvp(eventId, userId, RSVPStatus.GOING);
             }
         } catch (error: any) {
             throw new Error(`Failed to respond to RSVP request: ${error.message}`);
