@@ -9,6 +9,7 @@ import { getEvents } from '../controllers/eventsListingController';
 
 import express from 'express';
 import { checkCohostPermission } from '../middlewares/checkEventPermissions';
+import { createInvitation } from '../controllers/invitationController';
 
 export default function (app: Express) {
     // Event Routes
@@ -35,6 +36,10 @@ export default function (app: Express) {
     // RSVP Requests Routes
     app.get('/events/:uuid/requests', authenticate, checkCohostPermission, getRsvpRequestsByEvent);
     app.put('/events/:uuid/requests/:userId', authenticate, checkCohostPermission, respondToRsvpRequest);
+
+
+    // Invitations Routes
+    app.post('/events/:uuid/invites', authenticate, checkCohostPermission, createInvitation);
 
     // Payments Routes
     //outer.get('/events/:uuid/payments', authenticate, getPaymentLink);

@@ -4,6 +4,7 @@ import services from '../config/services';
 import systemAuthToken from '../utils/systemAuthToken';
 import { LRUCache } from 'lru-cache';
 import { User } from '../models/user';
+import { normalizePhoneNumber } from '../utils/phoneNumber';
 class UserService {
     private userCache: LRUCache<string, User>;
     private organizationsForUserCache: LRUCache<string, string[]>;
@@ -46,6 +47,33 @@ class UserService {
         } catch (error) {
             throw new Error(`Failed to fetch user: ${error}`);
         }
+    }
+
+    async getUserByPhoneNumber(phoneNumber: string): Promise<User> {
+        const normalizedPhoneNumber = normalizePhoneNumber(phoneNumber);
+        const response = await axios.get(`${services.userDataServiceUrl}/internal/users`, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            },
+            params: {
+                phoneNumber: normalizedPhoneNumber
+            }
+        });
+        return response.data;
+    }
+
+    async createUserForPhoneNumber(phoneNumber: string, firstName?: string, lastName?: string): Promise<User> {
+        const normalizedPhoneNumber = normalizePhoneNumber(phoneNumber);
+        const response = await axios.post(`${services.userDataServiceUrl}/internal/users`, {
+            phoneNumber: normalizedPhoneNumber,
+            firstName: firstName,
+            lastName: lastName
+        }, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+        return response.data;
     }
 
     async cacheUsers(uuids: string[]) {

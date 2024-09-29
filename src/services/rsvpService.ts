@@ -1,16 +1,16 @@
-import { RSVP } from '../models/rsvp';
+import { RSVP, RSVPStatus } from '../models/rsvp';
 import { rsvpRequestService } from './rsvpRequestService';
 
 
 export class RsvpService {
 
-  async rsvp(eventId: string, userId: string, status: string) {
+  async rsvp(eventId: number, userId: string, status: RSVPStatus, ticketTierId?: number, stripeTransactionId?: string) {
     try {
       const rsvp = await RSVP.findOne({ where: { eventId, userId } });
-      if (rsvp) {
-        await rsvp.update({ status });
+      if (rsvp && status == RSVPStatus.NOT_GOING) {
+        await rsvp.destroy();
       } else {
-        await RSVP.create({ eventId, userId, status });
+        await RSVP.create({ eventId, userId, ticketTierId, stripeTransactionId });
       }
     } catch (error: any) {
       throw new Error(`Failed to RSVP: ${error.message}`);

@@ -1,4 +1,4 @@
-import { Event } from '../models/event'; // Adjust the path as necessary
+import { Event, getShortUrl } from '../models/event'; // Adjust the path as necessary
 import { RSVP } from '../models/rsvp';
 import { TicketTier } from '../models/ticketTiers';
 import { Currency } from '../models/currency';
@@ -46,6 +46,9 @@ export class EventService {
     async createEvent(eventData: any) {
         try {
             const newEvent = await Event.create(eventData);
+            const shortUrl = await getShortUrl(newEvent.id);
+            newEvent.shortUrl = shortUrl;
+            await newEvent.save();
             return newEvent;
         } catch (error: any) {
             throw new Error(error.message);
