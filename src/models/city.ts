@@ -1,4 +1,5 @@
 import { Model, DataTypes, Sequelize } from 'sequelize';
+import sequelize from '../config/db';
 
 export class City extends Model {
   public id!: number;
@@ -11,41 +12,40 @@ export class City extends Model {
   public updatedAt!: Date;
 }
 
-export function initCityModel(sequelize: Sequelize): void {
-  City.init({
-    id: {
-      type: DataTypes.INTEGER.UNSIGNED,
-      allowNull: false,
-      autoIncrement: true,
-      primaryKey: true
-    },
-    uuid: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
-      allowNull: false,
-      unique: true
-    },
-    name: {
-      type: DataTypes.STRING,
-      allowNull: false
-    },
-    timezone: {
-      type: DataTypes.INTEGER,
-      allowNull: false
-    },
-    geo_bounds: {
-      type: DataTypes.JSON,
-      allowNull: false
-    },
-    is_active: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
-    }
-  }, {
-    sequelize,
-    tableName: 'cities'
-  });
-}
+
+City.init({
+  id: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: false,
+    autoIncrement: true,
+    primaryKey: true
+  },
+  uuid: {
+    type: DataTypes.UUID,
+    defaultValue: DataTypes.UUIDV4,
+    allowNull: false,
+    unique: true
+  },
+  name: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  timezone: {
+    type: DataTypes.INTEGER,
+    allowNull: false
+  },
+  geo_bounds: {
+    type: DataTypes.JSON,
+    allowNull: false
+  },
+  is_active: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: true
+  }
+}, {
+  sequelize,
+  tableName: 'cities'
+});
 
 export default City;

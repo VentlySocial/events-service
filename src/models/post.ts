@@ -3,6 +3,7 @@ import userService from '../services/userService';
 import { eventService } from '../services/eventService';
 import { citiesService } from '../services/citiesService';
 import { postsService } from '../services/postsService';
+import sequelize from '../config/db';
 export class Post extends Model {
     public id!: number;
     public parentId?: number | null;
@@ -18,77 +19,64 @@ export class Post extends Model {
     public organizationId?: number | null;
 }
 
-export function initPostModel(sequelize: Sequelize): void {
-    Post.init({
-        id: {
-            type: DataTypes.INTEGER.UNSIGNED,
-            allowNull: false,
-            autoIncrement: true,
-            primaryKey: true
-        },
-        parentId: {
-            type: DataTypes.INTEGER.UNSIGNED,
-            allowNull: true
-        },
-        uuid: {
-            type: DataTypes.UUID,
-            defaultValue: DataTypes.UUIDV4,
-            allowNull: false,
-            unique: true
-        },
-        userId: {
-            type: DataTypes.STRING,
-            allowNull: false
-        },
-        postedOn: {
-            type: DataTypes.DATE,
-            allowNull: false,
-            defaultValue: DataTypes.NOW
-        },
-        text: {
-            type: DataTypes.TEXT,
-            allowNull: false
-        },
-        photoId: {
-            type: DataTypes.STRING,
-            allowNull: true
-        },
-        photoBlurHash: {
-            type: DataTypes.STRING,
-            allowNull: true
-        },
-        postTypeId: {
-            type: DataTypes.INTEGER.UNSIGNED,
-            allowNull: false
-        },
-        eventId: {
-            type: DataTypes.INTEGER.UNSIGNED,
-            allowNull: true
-        },
-        cityId: {
-            type: DataTypes.INTEGER.UNSIGNED,
-            allowNull: false
-        },
-        organizationId: {
-            type: DataTypes.INTEGER.UNSIGNED,
-            allowNull: true
-        }
-    }, {
-        sequelize,
-        tableName: 'posts',
-        indexes: [
-            {
-                fields: ['eventId']
-            },
-            {
-                fields: ['cityId']
-            },
-            {
-                fields: ['userId']
-            }
-        ]
-    });
-}
+Post.init({
+    id: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: false,
+        autoIncrement: true,
+        primaryKey: true
+    },
+    parentId: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: true
+    },
+    uuid: {
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
+        allowNull: false,
+        unique: true
+    },
+    userId: {
+        type: DataTypes.STRING,
+        allowNull: false
+    },
+    postedOn: {
+        type: DataTypes.DATE,
+        allowNull: false,
+        defaultValue: DataTypes.NOW
+    },
+    text: {
+        type: DataTypes.TEXT,
+        allowNull: false
+    },
+    photoId: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+    photoBlurHash: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+    postTypeId: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: false
+    },
+    eventId: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: true
+    },
+    cityId: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: false
+    },
+    organizationId: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: true
+    }
+}, {
+    sequelize,
+    tableName: 'posts'
+});
 
 export async function translatePosts(posts: Post[]): Promise<any[]> {
 
