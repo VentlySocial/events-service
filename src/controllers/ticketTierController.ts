@@ -1,11 +1,12 @@
 import { AuthenticatedRequest } from '../middlewares/auth';
 import { NextFunction, Response } from 'express';
+import { ticketTierService } from '../services/ticketTierService';
 import { eventService } from '../services/eventService';
 
 export const createTicketTier = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const { uuid } = req.params;
     try {
-        const newPrice = await eventService.createTicketTier(req.body);
+        const newPrice = await ticketTierService.createTicketTier(req.body);
         res.status(201).json(newPrice);
     } catch (error: any) {
         res.status(400).json({ message: error.message });
@@ -15,7 +16,7 @@ export const createTicketTier = async (req: AuthenticatedRequest, res: Response,
 export const getTicketTiers = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const { uuid } = req.params;
     try {
-        const prices = await eventService.getTicketTiers((await eventService.getEventIdByUuid(uuid))!);
+        const prices = await ticketTierService.getTicketTiers((await eventService.getEventIdByUuid(uuid))!);
         res.status(200).json(prices);
     } catch (error: any) {
         res.status(400).json({ message: error.message });
@@ -25,7 +26,7 @@ export const getTicketTiers = async (req: AuthenticatedRequest, res: Response, n
 export const deleteTicketTier = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const { id } = req.params;
     try {
-        const result = await eventService.deleteTicketTier(parseInt(id));
+        const result = await ticketTierService.deleteTicketTier(parseInt(id));
         res.status(200).json({ message: 'Price deleted successfully', result });
     } catch (error: any) {
         res.status(400).json({ message: error.message });

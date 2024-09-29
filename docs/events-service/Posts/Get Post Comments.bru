@@ -5,14 +5,9 @@ meta {
 }
 
 get {
-  url: {{BASE_URL}}/posts/:uuid/comments
+  url: {{BASE_URL}}posts/:uuid/comments
   body: none
   auth: bearer
-}
-
-params:query {
-  limit: 10
-  offset: 0
 }
 
 params:path {

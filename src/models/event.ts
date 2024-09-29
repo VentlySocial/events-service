@@ -1,7 +1,7 @@
 import { Model, DataTypes, Sequelize } from 'sequelize';
 import { Category } from './category';
 import { TicketTier } from './ticketTiers';
-
+import { rsvpService } from '../services/rsvpService';
 export class Event extends Model {
   public id!: number;
   public uuid!: string;
@@ -22,7 +22,7 @@ export class Event extends Model {
   public eventInvitationTypeId!: number;
   public language!: string;
   public categoryId!: Category;
-  
+
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
 }
@@ -119,6 +119,60 @@ export function initEventModel(sequelize: Sequelize): void {
     tableName: 'events',  // Specify the table name as needed
     timestamps: true,     // Enable timestamps (createdAt, updatedAt)
   });
+}
+
+export async function translateEvent(event: Event, userId?: string) {
+  if (userId) {
+    return {
+      id: event.uuid,
+      shortUrl: event.shortUrl,
+      userId: event.userId,
+      organizationId: event.organizationId,
+      name: event.name,
+      latitude: event.latitude,
+      longitude: event.longitude,
+      locationLabel: event.location_label,
+      description: event.description,
+      photoId: event.photoId,
+      photoBlurhash: event.photoBlurhash,
+      start: event.start,
+      end: event.end,
+      visibility: event.visibility,
+      language: event.language,
+      categoryId: event.categoryId,
+      rsvp: await rsvpService.getRsvpCount(event.id),
+      hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId)
+    };
+
+  } else {
+
+    return {
+      id: event.uuid,
+      shortUrl: event.shortUrl,
+      userId: event.userId,
+      organizationId: event.organizationId,
+      name: event.name,
+      latitude: event.latitude,
+      longitude: event.longitude,
+      locationLabel: event.location_label,
+      description: event.description,
+      photoId: event.photoId,
+      photoBlurhash: event.photoBlurhash,
+      start: event.start,
+      end: event.end,
+      visibility: event.visibility,
+      language: event.language,
+      categoryId: event.categoryId,
+      rsvp: await rsvpService.getRsvpCount(event.id),
+    };
+  }
+}
+
+
+export async function translateEvents(events: Event[], userId?: string) {
+
+  return await Promise.all(events.map(async event => { return translateEvent(event, userId) }));
+
 }
 
 export default Event;
