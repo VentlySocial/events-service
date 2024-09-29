@@ -2,6 +2,7 @@ import { Model, DataTypes, Sequelize } from 'sequelize';
 import { Category } from './category';
 import { TicketTier } from './ticketTiers';
 import { rsvpService } from '../services/rsvpService';
+import sequelize from '../config/db';
 export class Event extends Model {
   public id!: number;
   public uuid!: string;
@@ -27,99 +28,97 @@ export class Event extends Model {
   public readonly updatedAt!: Date;
 }
 
-export function initEventModel(sequelize: Sequelize): void {
-  Event.init({
-    id: {
-      type: DataTypes.INTEGER.UNSIGNED,
-      autoIncrement: true,
-      primaryKey: true,
-    },
-    uuid: {
-      type: DataTypes.STRING,
-      defaultValue: DataTypes.UUIDV4,
-      allowNull: false
-    },
-    shortUrl: {
-      type: DataTypes.STRING,
-      allowNull: false
-    },
-    userId: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    organizationId: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    name: {
-      type: new DataTypes.STRING(128),
-      allowNull: false,
-      validate: {
-        notEmpty: true,
-      }
-    },
-    latitude: {
-      type: DataTypes.FLOAT,
-      allowNull: false,
-      validate: {
-        isFloat: true,
-        min: -90,
-        max: 90,
-      }
-    },
-    longitude: {
-      type: DataTypes.FLOAT,
-      allowNull: false,
-      validate: {
-        isFloat: true,
-        min: -180,
-        max: 180,
-      }
-    },
-    description: {
-      type: new DataTypes.TEXT,
-      allowNull: true,
-    },
-    photoId: {
-      type: DataTypes.INTEGER.UNSIGNED,
-      allowNull: true,
-    },
-    start: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      validate: {
-        isDate: true,
-      }
-    },
-    end: {
-      type: DataTypes.DATE,
-      allowNull: true,
-      validate: {
-        isDate: true
-      }
-    },
-    eventInvitationTypeId: {
-      type: DataTypes.INTEGER.UNSIGNED,
-      allowNull: false,
-    },
-    visibility: {
-      type: DataTypes.ENUM('public', 'private', 'protected'),
-      allowNull: false,
-    },
-    language: {
-      type: new DataTypes.STRING(64),
-      allowNull: false,
-    },
-    categoryId: {
-      type: DataTypes.INTEGER.UNSIGNED,
-      allowNull: false,
-    },
-  }, {
-    sequelize,
-    tableName: 'events',  // Specify the table name as needed
-    timestamps: true,     // Enable timestamps (createdAt, updatedAt)
-  });
-}
+Event.init({
+  id: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    autoIncrement: true,
+    primaryKey: true,
+  },
+  uuid: {
+    type: DataTypes.STRING,
+    defaultValue: DataTypes.UUIDV4,
+    allowNull: false
+  },
+  shortUrl: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  userId: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  organizationId: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  name: {
+    type: new DataTypes.STRING(128),
+    allowNull: false,
+    validate: {
+      notEmpty: true,
+    }
+  },
+  latitude: {
+    type: DataTypes.FLOAT,
+    allowNull: false,
+    validate: {
+      isFloat: true,
+      min: -90,
+      max: 90,
+    }
+  },
+  longitude: {
+    type: DataTypes.FLOAT,
+    allowNull: false,
+    validate: {
+      isFloat: true,
+      min: -180,
+      max: 180,
+    }
+  },
+  description: {
+    type: new DataTypes.TEXT,
+    allowNull: true,
+  },
+  photoId: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: true,
+  },
+  start: {
+    type: DataTypes.DATE,
+    allowNull: false,
+    validate: {
+      isDate: true,
+    }
+  },
+  end: {
+    type: DataTypes.DATE,
+    allowNull: true,
+    validate: {
+      isDate: true
+    }
+  },
+  eventInvitationTypeId: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: false,
+  },
+  visibility: {
+    type: DataTypes.ENUM('public', 'private', 'protected'),
+    allowNull: false,
+  },
+  language: {
+    type: new DataTypes.STRING(64),
+    allowNull: false,
+  },
+  categoryId: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: false,
+  },
+}, {
+  sequelize,
+  tableName: 'events',  // Specify the table name as needed
+  timestamps: true,     // Enable timestamps (createdAt, updatedAt)
+});
 
 export async function translateEvent(event: Event, userId?: string) {
   if (userId) {

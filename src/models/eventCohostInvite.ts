@@ -1,4 +1,5 @@
 import { DataTypes, Model, Sequelize } from "sequelize";
+import sequelize from "../config/db";
 
 export class EventCohostInvite extends Model {
   public id!: number;
@@ -9,7 +10,6 @@ export class EventCohostInvite extends Model {
   public readonly updatedAt!: Date;
 }
 
-export function initEventCohostInviteModel(sequelize: Sequelize): void {
   EventCohostInvite.init({
     id: {
       type: DataTypes.INTEGER.UNSIGNED,
@@ -35,14 +35,7 @@ export function initEventCohostInviteModel(sequelize: Sequelize): void {
   }, {
     sequelize,
     tableName: 'event_cohost_invites',
-    timestamps: true,
-    indexes: [
-      {
-        fields: ['eventId'],
-      },
-      {
-        fields: ['userId'],
-      },
-    ],
+    timestamps: true
   });
-}
+
+export default EventCohostInvite;

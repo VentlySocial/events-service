@@ -1,5 +1,6 @@
 import { Model, DataTypes, Sequelize } from 'sequelize';
 import { Event } from './event';  // Adjust the path as necessary
+import sequelize from '../config/db';
 
 export class RSVP extends Model {
   public user_id!: string;
@@ -10,7 +11,6 @@ export class RSVP extends Model {
   public updatedAt!: Date;
 }
 
-export function initRsvpModel(sequelize: Sequelize): void {
   RSVP.init({
     user_id: {
       type: DataTypes.STRING,
@@ -35,9 +35,5 @@ export function initRsvpModel(sequelize: Sequelize): void {
     tableName: 'rsvps',
     timestamps: true, // Enable createdAt, updatedAt
   });
-
-  // Setting up associations
-  RSVP.belongsTo(Event, { foreignKey: 'event_id' });
-}
 
 export default RSVP;
