@@ -24,7 +24,10 @@ class UserService {
                 Authorization: `Bearer ` + systemAuthToken
             }
         });
-        const organizationIds = response.data.map((organization: any) => organization.uuid);
+        if (!response || !response.data) {
+            return [];
+        }
+        const organizationIds = response.data.organizations.map((organization: any) => organization.uuid);
         this.organizationsForUserCache.set(uuid, organizationIds);
         return organizationIds;
     }
@@ -41,7 +44,7 @@ class UserService {
                     Authorization: `Bearer ` + systemAuthToken
                 }
             });
-            const user: User = response.data;
+            const user: User = response.data.user;
             this.userCache.set(uuid, user);
             return user;
         } catch (error) {
@@ -59,7 +62,7 @@ class UserService {
                 phoneNumber: normalizedPhoneNumber
             }
         });
-        return response.data;
+        return response.data.user;
     }
 
     async createUserForPhoneNumber(phoneNumber: string, firstName?: string, lastName?: string): Promise<User> {

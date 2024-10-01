@@ -1,24 +1,25 @@
-import { Op } from 'sequelize';
+import { Op, QueryTypes } from 'sequelize';
 import { Event, EventVisibility } from '../models/event';
 import { EventCohost } from '../models/eventCohost';
 import { RSVP } from '../models/rsvp';
 import userService from './userService';
+import sequelize from '../config/db';
 
 export class EventsListingService {
 
-    async getPublicEvents(limit: number, offset: number, past: boolean, keyword: string, categoryId: number, cityId: number) {
+    async getPublicEvents(limit: number, offset: number, past: boolean, keyword?: string, categoryId?: number, cityId?: number) {
         try {
             const events = await Event.findAll({
                 where: {
                     visibility: EventVisibility.PUBLIC,
-                    ...(past ? { event_end_date: { [Op.lte]: new Date() } } : { event_end_date: { [Op.gte]: new Date() } }),
-                    ...(keyword ? { title: { [Op.like]: `%${keyword}%` } } : {}),
-                    ...(categoryId ? { category_id: categoryId } : {}),
-                    ...(cityId ? { city_id: cityId } : {})
+                    ...(past ? { end: { [Op.lte]: new Date() } } : { end: { [Op.gte]: new Date() } }),
+                    ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}),
+                    ...(categoryId ? { categoryId: categoryId } : {}),
+                    ...(cityId ? { cityId: cityId } : {})
                 },
                 limit: limit,
                 offset: offset,
-                order: [['event_start_date', 'DESC']]
+                order: [['start', 'DESC']]
             });
             return events;
         } catch (error: any) {
@@ -26,23 +27,48 @@ export class EventsListingService {
         }
     }
 
-    async getEventsUserRSVPedTo(userId: string, limit: number, offset: number, past: boolean, keyword: string, categoryId: number, cityId: number) {
+    async getEventsUserRSVPedTo(userId: string, limit: number, offset: number, past: boolean, keyword?: string, categoryId?: number, cityId?: number) {
         try {
-            const events = await Event.findAll({
-                include: [{
-                    model: RSVP,
-                    where: { 
-                        user_id: userId, 
-                        ...(past ? { event_end_date: { [Op.lte]: new Date() } } : { event_end_date: { [Op.gte]: new Date() } }),
-                        ...(keyword ? { title: { [Op.like]: `%${keyword}%` } } : {}),
-                        ...(categoryId ? { category_id: categoryId } : {}),
-                        ...(cityId ? { city_id: cityId } : {})
-                    }
-                }],
-                limit: limit,
-                offset: offset,
-                order: [['event_start_date', 'DESC']]
+
+            let query = "SELECT events.id FROM rsvps INNER JOIN events ON rsvps.eventId = events.id WHERE "
+
+            query += `rsvps.userId = :userId AND `
+
+            if (past) {
+                query += `events.end <= datetime('now') AND `
+            } else {
+                query += `events.end >= datetime('now') AND `
+            }
+
+            if (keyword) {
+                query += `events.name LIKE :keywordAND `
+            }
+
+            if (categoryId) {
+                query += `events.categoryId = :categoryId AND `
+            }
+
+            if (cityId) {
+                query += `events.cityId = :cityId`
+            }
+
+            if (query.endsWith(' AND ')) {
+                query = query.slice(0, -5);
+            }
+
+            query += " ORDER BY start DESC LIMIT :limit OFFSET :offset"
+            
+            const events = await sequelize.query(query, {
+                replacements: { limit, offset, userId, 
+                    ... (keyword ? { keyword: keyword } : {}),
+                    ... (categoryId ? { categoryId: categoryId } : {}),
+                    ... (cityId ? { cityId: cityId } : {})
+                },
+                type: QueryTypes.SELECT,
+                model: Event,
+                mapToModel: true
             });
+            
             return events;
         } catch (error: any) {
             throw new Error(`Error fetching RSVP'd events: ${error.message}`);
@@ -55,7 +81,7 @@ export class EventsListingService {
             const eventIdsCohostUser = await EventCohost.findAll({
                 attributes: ['eventId'],
                 where: {
-                    user_id: userId
+                    userId: userId
                 }
             });
 
@@ -68,7 +94,7 @@ export class EventsListingService {
                 eventIdsCohostOrganization = await EventCohost.findAll({
                     attributes: ['eventId'],
                     where: {
-                        organization_id: userService.getUserOrganizationIds(userId)
+                        organizationId: userService.getUserOrganizationIds(userId)
                     }
                 });
             }
@@ -77,8 +103,8 @@ export class EventsListingService {
                 attributes: ['id'],
                 where: {
                     [Op.or]: [
-                        { user_id: userId },
-                        { organization_id: userOrganizationIds }
+                        { userId: userId },
+                        { organizationId: userOrganizationIds }
                     ]
 
                 }
@@ -95,11 +121,11 @@ export class EventsListingService {
             const events = await Event.findAll({
                 where: {
                     id: uniqueSortedEventIds,
-                    ...(past ? { event_end_date: { [Op.lte]: new Date() } } : { event_end_date: { [Op.gte]: new Date() } }) 
+                    ...(past ? { end: { [Op.lte]: new Date() } } : { end: { [Op.gte]: new Date() } }) 
                 },
                 limit: limit,
                 offset: offset,
-                order: [['event_start_date', 'DESC']]
+                order: [['start', 'DESC']]
             });
 
 

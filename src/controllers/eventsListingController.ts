@@ -2,20 +2,43 @@ import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from '../middlewares/auth';
 import { eventsListingService, EventsListingService } from '../services/eventsListingService';
 import { translateEvents } from '../models/event';
+import { citiesService } from '../services/citiesService';
+import { QueryStringParser, QueryValueType } from '../utils/queryStringParser';
 
 export const getEvents = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { cityId, limit, offset, attending, hosting, categoryId, keyword } = req.params;
-    const userId = req.user?.uuid;
+
     try {
 
+        const queryString = new QueryStringParser(req.query);
+        const cityUuId = queryString.getAsOrUndefined<string>('cityId', QueryValueType.STRING);
+
+        let cityId = undefined
+        if (cityUuId) {
+            const city = await citiesService.getCityByUuid(cityUuId);
+            if (city) {
+                cityId = city.id;
+            }
+        }
+
+        const limit = queryString.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
+        const offset = queryString.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
+        const attending = queryString.getAs<boolean>('attending', QueryValueType.BOOLEAN);
+        const hosting = queryString.getAs<boolean>('hosting', QueryValueType.BOOLEAN);
+        const categoryId = queryString.getAsOrUndefined<number>('categoryId', QueryValueType.NUMBER);
+        const keyword = queryString.getAsOrUndefined<string>('keyword', QueryValueType.STRING);
+        const past = queryString.getAs<boolean>('past', QueryValueType.BOOLEAN);
+
+        const userId = req.user?.uuid;
+
         if (hosting) {
-            const past = req.query.past === 'true';
-            const events = await eventsListingService.getEventsUserIsCoHostOrOrganizerOf(userId!, parseInt(limit), parseInt(offset), past);
+            const events = await eventsListingService.getEventsUserIsCoHostOrOrganizerOf(userId!, limit, offset, past);
             res.status(200).json(translateEvents(events, userId));
         }
         else if (attending) {
-            const past = req.query.past === 'true';
-            const events = await eventsListingService.getEventsUserRSVPedTo(userId!, parseInt(limit), parseInt(offset), past, keyword, parseInt(categoryId), parseInt(cityId));
+            const events = await eventsListingService.getEventsUserRSVPedTo(userId!, limit, offset, past, keyword, categoryId, cityId);
+            res.status(200).json(translateEvents(events, userId));
+        } else {
+            const events = await eventsListingService.getPublicEvents(limit, offset, past, keyword, categoryId, cityId);
             res.status(200).json(translateEvents(events, userId));
         }
 
