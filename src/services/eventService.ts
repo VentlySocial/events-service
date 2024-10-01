@@ -1,9 +1,11 @@
-import { Event, getShortUrl } from '../models/event'; // Adjust the path as necessary
+import { Event, EventVisibility, getShortUrl } from '../models/event'; // Adjust the path as necessary
 import { RSVP } from '../models/rsvp';
 import { TicketTier } from '../models/ticketTiers';
 import { Currency } from '../models/currency';
-import { Op } from 'sequelize'; // Add this import
+import { Op, UUIDV4 } from 'sequelize'; // Add this import
 import { LRUCache } from 'lru-cache';
+import NewEvent from '../models/newEvent';
+import { EventCohost } from '../models/eventCohost';
 
 export class EventService {
 
@@ -43,12 +45,44 @@ export class EventService {
         }
     }
 
-    async createEvent(eventData: any) {
+    async createEvent(eventData: NewEvent, userId: string) {
         try {
-            const newEvent = await Event.create(eventData);
+            const newEvent = await Event.create({
+                categoryId: eventData.categoryId,
+                cityId: eventData.cityId,
+                visibility: eventData.visibility,
+                language: eventData.language,
+                latitude: eventData.latitude,
+                longitude: eventData.longitude,
+                location_label: eventData.location_label,
+                name: eventData.name,
+                description: eventData.description,
+                start: eventData.start,
+                end: eventData.end,
+                rsvpType: eventData.rsvpType,
+                photoId: eventData.photoId,
+                photoBlurhash: eventData.photoBlurhash,
+                uuid: UUIDV4(),
+                shortUrl: UUIDV4(),
+                userId: userId,
+                organizationId: eventData.organizationId,
+            });
             const shortUrl = await getShortUrl(newEvent.id);
             newEvent.shortUrl = shortUrl;
             await newEvent.save();
+
+            for (const ticketTier of eventData.ticketTiers) {
+                await TicketTier.create({
+                    eventId: newEvent.id,
+                    name: ticketTier.name,
+                    description: ticketTier.description,
+                    price: ticketTier.price,
+                    currencyId: ticketTier.currencyId,
+                    quantity: ticketTier.quantity,
+                    expiresAt: ticketTier.expiresAt
+                });
+            }
+
             return newEvent;
         } catch (error: any) {
             throw new Error(error.message);

@@ -2,11 +2,13 @@ import { Express, Response, NextFunction } from 'express';
 import { eventService } from '../services/eventService';
 import { AuthenticatedRequest } from '../middlewares/auth';
 import { Event, translateEvent } from '../models/event';
+import { NewEvent } from '../models/newEvent';
 
 export const createEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
-        const newEvent = await eventService.createEvent(req.body);
-        res.status(201).json(translateEvent(newEvent, req.user?.uuid));
+        const newEvent = req.body as NewEvent;
+        const createdEvent = await eventService.createEvent(newEvent, req.user!.uuid);
+        res.status(201).json(translateEvent(createdEvent, req.user?.uuid));
     } catch (error: any) {
         res.status(400).json({ message: error.message });
     }
