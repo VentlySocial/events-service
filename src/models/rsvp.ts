@@ -16,29 +16,31 @@ export class RSVP extends Model {
   public updatedAt!: Date;
 }
 
-  RSVP.init({
-    userId: {
-      type: DataTypes.STRING,
-      allowNull: false,
-      primaryKey: true
-    },
-    eventId: {
-      type: DataTypes.INTEGER.UNSIGNED,
-      allowNull: false,
-      primaryKey: true
-    },
-    ticketTierId: {
-      type: DataTypes.INTEGER.UNSIGNED,
-      allowNull: true
-    },
-    stripeTransactionId: {
-      type: DataTypes.STRING,
-      allowNull: true
-    }
-  }, {
-    sequelize,
-    tableName: 'rsvps',
-    timestamps: true, // Enable createdAt, updatedAt
-  });
+RSVP.init({
+  userId: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    primaryKey: true
+  },
+  eventId: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: false,
+    primaryKey: true
+  },
+  ticketTierId: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: true
+  },
+  stripeTransactionId: {
+    type: DataTypes.STRING,
+    allowNull: true
+  }
+}, {
+  sequelize,
+  modelName: 'RSVP',
+  tableName: 'rsvps',
+  timestamps: true, // Enable createdAt, updatedAt
+});
+
 
 export default RSVP;
