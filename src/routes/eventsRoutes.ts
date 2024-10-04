@@ -11,6 +11,7 @@ import { getEvents } from '../controllers/eventsListingController';
 import express from 'express';
 import { checkCohostPermission } from '../middlewares/checkEventPermissions';
 import { createInvitation } from '../controllers/invitationController';
+import { getCategories } from '../controllers/categoriesController';
 
 export default function (app: Express) {
     // Event Routes
@@ -38,6 +39,8 @@ export default function (app: Express) {
     app.get('/events/:uuid/requests', authenticate, checkCohostPermission, getRsvpRequestsByEvent);
     app.put('/events/:uuid/requests/:userId', authenticate, checkCohostPermission, respondToRsvpRequest);
 
+    // Categories Routes
+    app.get('/categories', getCategories);
 
     // Invitations Routes
     app.post('/events/:uuid/invites', authenticate, checkCohostPermission, createInvitation);

@@ -41,7 +41,7 @@ export class EventsListingService {
             }
 
             if (keyword) {
-                query += `events.name LIKE :keywordAND `
+                query += `events.name LIKE :keyword AND `
             }
 
             if (categoryId) {
