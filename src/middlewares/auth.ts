@@ -43,14 +43,20 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
 
 export const optionalAuthenticate = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
-      const token = req.header('Authorization')?.replace('Bearer ', '');
+
+    
+    
+    const token = req.header('Authorization')?.replace('Bearer ', '');
   
+
+    console.log(token);
       if (!token) {
         return next();
       }
-  
+      console.log(config.jwtSecretKey);
       const decoded = await jwt.verify(token, config.jwtSecretKey);
 
+      console.log(decoded);
       if (!decoded ||!decoded.sub) { 
         return next();
       }
@@ -66,6 +72,7 @@ export const optionalAuthenticate = async (req: AuthenticatedRequest, res: Respo
       req.token = token;
       next();
     } catch (error) {
+      console.log(error);
       return next();
     }
 };
