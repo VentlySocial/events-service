@@ -35,7 +35,7 @@ export const removeRsvpRequest = async (req: AuthenticatedRequest, res: Response
 export const respondToRsvpRequest = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const { eventId, userId, status } = req.body;
     try {
-        await rsvpRequestService.respondToRsvpRequest(eventId, userId, status);
+        await rsvpRequestService.respondToRsvpRequest(eventId, userId, status === 'accepted');
         res.status(200).json({ message: 'RSVP Request responded to successfully' });
     } catch (error: any) {
         res.status(400).json({ message: error.message });
