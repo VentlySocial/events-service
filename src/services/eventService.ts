@@ -62,9 +62,10 @@ export class EventService {
                 rsvpType: eventData.rsvpType,
                 photoId: eventData.photoId,
                 photoBlurhash: eventData.photoBlurhash,
-                uuid: UUIDV4(),
-                shortUrl: UUIDV4(),
+                uuid: UUIDV4().toString({ length: 10 }),
+                shortUrl: UUIDV4().toString({ length: 10 }),
                 userId: userId,
+                eventInvitationType: 0,
                 organizationId: eventData.organizationId,
             });
             const shortUrl = await getShortUrl(newEvent.id);
