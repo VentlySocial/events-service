@@ -65,7 +65,7 @@ export class EventService {
                 uuid: UUIDV4().toString({ length: 10 }),
                 shortUrl: UUIDV4().toString({ length: 10 }),
                 userId: userId,
-                eventInvitationType: 0,
+                eventInvitationTypeId: 0,
                 organizationId: eventData.organizationId,
             });
             const shortUrl = await getShortUrl(newEvent.id);
