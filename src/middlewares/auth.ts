@@ -64,13 +64,25 @@ export const optionalAuthenticate = async (req: AuthenticatedRequest, res: Respo
     
     
     const token = req.header('Authorization')?.replace('Bearer ', '');
-  
-
-    console.log(token);
       if (!token) {
         return next();
       }
-      console.log(config.jwtSecretKey);
+      if (config.nodeEnv === "local" || config.nodeEnv === "development") {
+        if (token === "test") {
+          req.user = {
+            uuid: "test",
+            firstName: "Test",
+            lastName: "User",
+            profilePhotoId: "defaultPhotoId",
+            profilePhotoBlurhash: "defaultBlurhash",
+            phoneNumber: "000-000-0000",
+            isConfirmed: false,
+            isActive: false
+          } as User;
+          req.token = token;
+          return next();
+        }
+      }
       const decoded = await jwt.verify(token, config.jwtSecretKey);
 
       console.log(decoded);

@@ -1,21 +1,13 @@
 import { AuthenticatedRequest } from '../middlewares/auth';
 import { NextFunction, Response } from 'express';
 import { rsvpRequestService } from '../services/rsvpRequestService';
+import { eventService } from '../services/eventService';
 
 export const getRsvpRequestsByEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { eventId } = req.params;
+    const { uuid } = req.params;
+    const eventId = await eventService.getEventIdByUuid(uuid);
     try {
-        const rsvpRequests = await rsvpRequestService.getRsvpRequestsByEvent(parseInt(eventId));
-        res.status(200).json(rsvpRequests);
-    } catch (error: any) {
-        res.status(400).json({ message: error.message });
-    }
-};
-
-export const getRsvpRequestsByUser = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { userId } = req.params;
-    try {
-        const rsvpRequests = await rsvpRequestService.getRsvpRequestsByUser(userId);
+        const rsvpRequests = await rsvpRequestService.getRsvpRequestsByEvent(eventId)
         res.status(200).json(rsvpRequests);
     } catch (error: any) {
         res.status(400).json({ message: error.message });

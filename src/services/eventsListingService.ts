@@ -35,9 +35,9 @@ export class EventsListingService {
             query += `rsvps.userId = :userId AND `
 
             if (past) {
-                query += `events.end <= datetime('now') AND `
+                query += `events.end <= CURDATE() AND `
             } else {
-                query += `events.end >= datetime('now') AND `
+                query += `events.end >= CURDATE() AND `
             }
 
             if (keyword) {

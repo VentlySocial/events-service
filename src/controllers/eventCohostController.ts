@@ -2,15 +2,32 @@ import { AuthenticatedRequest } from '../middlewares/auth';
 import { NextFunction, Response } from 'express';
 import { EventCohostService } from '../services/eventCohostService';
 import { EventCohostInviteService } from '../services/eventCohostInviteService';
+import { eventService } from '../services/eventService';
+import userService from '../services/userService';
 
 const eventCohostService = new EventCohostService();
 const eventCohostInviteService = new EventCohostInviteService();
 
 export const getCohostsByEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { eventId } = req.params;
+    const { uuid } = req.params;
+
+    const id = await eventService.getEventIdByUuid(uuid)
+
     try {
-        const cohosts = await eventCohostService.getCohostsByEvent(parseInt(eventId));
-        res.status(200).json(cohosts);
+        const cohosts = await eventCohostService.getCohostsByEvent(id);
+        const cohostsData = await Promise.all(cohosts.map(async cohost => {
+            if(cohost.userId) {
+                const user = await userService.getUser(cohost.userId);
+                return {
+                    uuid: user.uuid,
+                    name: user.firstName + ' ' + user.lastName,
+                    profilePicture: user.profilePhotoId,
+                    profilePictureBluehash: user.profilePhotoBlurhash
+                }
+    
+            }
+        }))
+        res.status(200).json(cohostsData);
     } catch (error: any) {
         res.status(400).json({ message: error.message });
     }

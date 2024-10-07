@@ -1,9 +1,10 @@
 import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from '../middlewares/auth';
 import { eventsListingService, EventsListingService } from '../services/eventsListingService';
-import { translateEvents } from '../models/event';
+import Event, { translateEvents } from '../models/event';
 import { citiesService } from '../services/citiesService';
 import { QueryStringParser, QueryValueType } from '../utils/queryStringParser';
+import { eventService } from '../services/eventService';
 
 export const getEvents = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
 
@@ -27,20 +28,28 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
         const categoryId = queryString.getAsOrUndefined<number>('categoryId', QueryValueType.NUMBER);
         const keyword = queryString.getAsOrUndefined<string>('keyword', QueryValueType.STRING);
         const past = queryString.getAs<boolean>('past', QueryValueType.BOOLEAN);
-
+    
+        let events: Event[] 
         const userId = req.user?.uuid;
 
         if (hosting) {
-            const events = await eventsListingService.getEventsUserIsCoHostOrOrganizerOf(userId!, limit, offset, past);
-            res.status(200).json(translateEvents(events, userId));
+            events = await eventsListingService.getEventsUserIsCoHostOrOrganizerOf(userId!, limit, offset, past);
         }
         else if (attending) {
-            const events = await eventsListingService.getEventsUserRSVPedTo(userId!, limit, offset, past, keyword, categoryId, cityId);
-            res.status(200).json(translateEvents(events, userId));
+            events = await eventsListingService.getEventsUserRSVPedTo(userId!, limit, offset, past, keyword, categoryId, cityId);
         } else {
-            const events = await eventsListingService.getPublicEvents(limit, offset, past, keyword, categoryId, cityId);
-            res.status(200).json(translateEvents(events, userId));
+            events = await eventsListingService.getPublicEvents(limit, offset, past, keyword, categoryId, cityId);
         }
+
+        const eventMap = await Promise.all(events.map(async (event) => {
+            return await eventService.getEvent(event.id)
+        }));
+        if(eventMap && eventMap.length > 0) {
+            const filteredEvents = eventMap.filter((event): event is Event => event !== null);
+            res.status(200).json(await translateEvents(filteredEvents, userId));
+        } else {
+            res.status(200).json([]);
+        }   
 
     } catch (error: any) {
         res.status(400).json({ message: error.message });
