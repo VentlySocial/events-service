@@ -5,10 +5,12 @@ import { AuthenticatedRequest } from './auth';
 import { EventCohost } from '../models/eventCohost';
 import userService from '../services/userService';
 import eventCohostService from '../services/eventCohostService';
+import { eventService } from '../services/eventService';
 
 export const checkCohostPermission = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
-        const eventId = parseInt(req.params.eventId);
+        const eventUuid = req.params.uuid;
+        const eventId = await eventService.getEventIdByUuid(eventUuid);
         const userId = req.user?.uuid;
 
         if (!userId) {

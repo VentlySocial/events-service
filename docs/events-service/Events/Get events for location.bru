@@ -5,21 +5,25 @@ meta {
 }
 
 get {
-  url: {{BASE_URL}}events?cityId&past=true&attending=true&hosting=true&lat=-40&lon=40&zoom&categoryId=1&keyword&offset=0&limit=10
+  url: {{BASE_URL}}events?attending=true
   body: none
-  auth: none
+  auth: bearer
 }
 
 params:query {
-  cityId: 
-  past: true
   attending: true
-  hosting: true
-  lat: -40
-  lon: 40
-  zoom: 
-  categoryId: 1
-  keyword: 
-  offset: 0
-  limit: 10
+  ~cityId: 
+  ~past: true
+  ~hosting: true
+  ~lat: -40
+  ~lon: 40
+  ~zoom: 
+  ~categoryId: 1
+  ~keyword: 
+  ~offset: 0
+  ~limit: 10
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
 }

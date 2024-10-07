@@ -7,8 +7,14 @@ import { RSVPStatus } from '../models/rsvp';
 import { RSVPType } from '../models/event';
 
 export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { eventId, userId } = req.body;
+    const { eventUuid } = req.body;
+    const userUuid = req.user!.uuid;
     try {
+
+        const eventId = await eventService.getEventIdByUuid(eventUuid);
+        if (!eventId) {
+            return res.status(404).json({ message: 'Event not found' });
+        }
 
         const event = await eventService.getEvent(eventId);
         if (!event) {
@@ -16,12 +22,11 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
         }
 
         if (event.rsvpType === RSVPType.OPEN) {
-            rsvpService.rsvp(eventId, userId, RSVPStatus.GOING);
+            rsvpService.rsvp(eventId, userUuid, RSVPStatus.GOING);
         } else if (event.rsvpType === RSVPType.REQUEST_TO_JOIN) {
+            const newRsvpRequest = await rsvpRequestService.createRsvpRequest(eventId, userUuid);
+            res.status(201).json(newRsvpRequest);
         }
-
-        const newRsvpRequest = await rsvpRequestService.createRsvpRequest(eventId, userId);
-        res.status(201).json(newRsvpRequest);
     } catch (error: any) {
         res.status(400).json({ message: error.message });
     }

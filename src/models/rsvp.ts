@@ -12,8 +12,7 @@ export class RSVP extends Model {
   public eventId!: number;
   public ticketTierId?: number;
   public stripeTransactionId?: string;
-  public createdAt!: Date;
-  public updatedAt!: Date;
+  public status!: RSVPStatus;
 }
 
 RSVP.init({
@@ -34,6 +33,10 @@ RSVP.init({
   stripeTransactionId: {
     type: DataTypes.STRING,
     allowNull: true
+  },
+  status: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: false
   }
 }, {
   sequelize,

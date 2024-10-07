@@ -1,4 +1,4 @@
-import { DataTypes, Model, Sequelize } from "sequelize";
+import { DataTypes, Model } from "sequelize";
 import sequelize from "../config/db";
 
 export class EventCohostInvite extends Model {
@@ -18,19 +18,11 @@ export class EventCohostInvite extends Model {
     },
     eventId: {
       type: DataTypes.INTEGER.UNSIGNED,
-      allowNull: false,
-      references: {
-        model: 'events',
-        key: 'id',
-      },
+      allowNull: false
     },
     userId: {
       type: DataTypes.STRING,
-      allowNull: false,
-      references: {
-        model: 'users',
-        key: 'id',
-      },
+      allowNull: false
     },
   }, {
     sequelize,

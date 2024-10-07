@@ -21,26 +21,14 @@ EventCohost.init({
     eventId: {
         type: DataTypes.INTEGER.UNSIGNED,
         allowNull: false,
-        references: {
-            model: 'events',
-            key: 'id',
-        },
     },
     userId: {
         type: DataTypes.STRING,
-        allowNull: true,
-        references: {
-            model: 'users',
-            key: 'id',
-        },
+        allowNull: true
     },
     organizationId: {
         type: DataTypes.STRING,
-        allowNull: true,
-        references: {
-            model: 'organizations',
-            key: 'id',
-        },
+        allowNull: true
     },
 }, {
     sequelize,

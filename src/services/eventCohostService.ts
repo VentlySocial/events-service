@@ -3,6 +3,7 @@ import { EventCohost } from '../models/eventCohost'; // Adjust the path as neces
 import userService from './userService';
 import { Event } from '../models/event';
 
+
 export class EventCohostService {
 
     private cohostCache = new LRUCache<number, EventCohost[]>({
