@@ -1,11 +1,36 @@
-import { Event } from '../models/event'; // Adjust the path as necessary
-import { RSVP } from '../models/rsvp';
 import { TicketTier } from '../models/ticketTiers';
 import { Currency } from '../models/currency';
-import { Op } from 'sequelize'; // Add this import
 import { LRUCache } from 'lru-cache';
 
 export class TicketTierService {
+
+    private uuidCache = new LRUCache<string, number>({
+        max: 1000000
+    });
+
+
+    async getTicketTierIdByUuid(uuid: string): Promise<number> {
+        let ticketTierId = this.uuidCache.get(uuid);
+        if (ticketTierId) {
+            return ticketTierId;
+        }
+
+        try {
+            const event = await TicketTier.findOne({
+                where: { uuid }
+            });
+
+            if (!event) {
+                throw new Error('Ticket tier not found');
+            }
+
+            ticketTierId = event.id;
+            this.uuidCache.set(uuid, ticketTierId);
+            return ticketTierId;
+        } catch (error: any) {
+            throw new Error(error.message);
+        }
+    }
 
     async createTicketTier(priceData: any) {
         try {
@@ -20,7 +45,7 @@ export class TicketTierService {
         try {
             const price = await TicketTier.findAll({
                 where: {
-                 event_id: eventId
+                 eventId: eventId
                 }
             });
             return price;

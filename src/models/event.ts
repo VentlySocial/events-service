@@ -189,7 +189,9 @@ export async function translateEvent(event: Event, userId?: string) {
 
 export async function translateEvents(events: Event[], userId?: string) {
 
-  return await Promise.all(events.map(async event => { return translateEvent(event, userId) }));
+  return await Promise.all(events.map(async (event) => {
+  return (await translateEvent(event, userId)) 
+  }));
 
 }
 

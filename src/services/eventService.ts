@@ -7,6 +7,7 @@ import { LRUCache } from 'lru-cache';
 import NewEvent from '../models/newEvent';
 import { EventCohost } from '../models/eventCohost';
 import { v4 as uuidv4 } from 'uuid';
+import userService from './userService';
 
 export class EventService {
 
@@ -68,9 +69,27 @@ export class EventService {
                 eventInvitationTypeId: 0,
                 organizationId: eventData.organizationId,
             });
+
             const shortUrl = await getShortUrl(newEvent.id);
             newEvent.shortUrl = shortUrl;
             await newEvent.save();
+            
+            if(eventData.organizationId) {
+                if(await userService.isOwnerOfOrganization(userId, eventData.organizationId)) {
+                    await EventCohost.create({
+                        eventId: newEvent.id,
+                        organizationId: userId,
+                    })
+                } else {
+                    throw new Error('Not organization owner!')
+                }
+
+            } else {
+                await EventCohost.create({
+                    eventId: newEvent.id,
+                    userId: userId,
+                })
+            }
 
             for (const ticketTier of eventData.ticketTiers) {
                 await TicketTier.create({

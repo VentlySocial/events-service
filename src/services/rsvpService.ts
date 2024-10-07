@@ -2,6 +2,7 @@ import { QueryTypes } from 'sequelize';
 import sequelize from '../config/db';
 import { RSVP, RSVPStatus } from '../models/rsvp';
 import { rsvpRequestService } from './rsvpRequestService';
+import e from 'express';
 
 
 export class RsvpService {
@@ -11,8 +12,10 @@ export class RsvpService {
       const rsvp = await RSVP.findOne({ where: { eventId, userId } });
       if (rsvp && status == RSVPStatus.NOT_GOING) {
         await rsvp.destroy();
+      } else if(!rsvp) {
+        await RSVP.create({ userId, eventId, ticketTierId, stripeTransactionId, status });
       } else {
-        await RSVP.create({ eventId, userId, ticketTierId, stripeTransactionId });
+        throw new Error(`Already RSVPed!`);
       }
     } catch (error: any) {
       throw new Error(`Failed to RSVP: ${error.message}`);

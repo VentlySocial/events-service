@@ -79,6 +79,15 @@ class UserService {
         return response.data;
     }
 
+    async isOwnerOfOrganization(userId: string, organizationId: string) {
+        const organizations = await this.getUserOrganizationIds(userId);
+        if(organizations.includes(organizationId)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     async cacheUsers(uuids: string[]) {
 
         const cachedUsers: { [key: string]: User } = {};
