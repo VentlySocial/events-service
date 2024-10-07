@@ -6,8 +6,6 @@ export class PostLike extends Model {
   public id!: number;
   public postId!: number;
   public userId!: string;
-  public createdAt!: Date;
-  public updatedAt!: Date;
 }
 
 PostLike.init({
@@ -18,25 +16,11 @@ PostLike.init({
   },
   postId: {
     type: DataTypes.INTEGER.UNSIGNED,
-    allowNull: false,
-    references: {
-      model: Post,
-      key: 'id'
-    }
+    allowNull: false
   },
   userId: {
     type: DataTypes.STRING,
     allowNull: false
-  },
-  createdAt: {
-    type: DataTypes.DATE,
-    allowNull: false,
-    defaultValue: DataTypes.NOW,
-  },
-  updatedAt: {
-    type: DataTypes.DATE,
-    allowNull: false,
-    defaultValue: DataTypes.NOW,
   }
 }, {
   sequelize,

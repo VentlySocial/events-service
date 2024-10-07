@@ -1,11 +1,12 @@
 import { Model, DataTypes, Sequelize } from 'sequelize';
 import sequelize from '../config/db';
+import { Polygon } from './polygon';
 
 export class City extends Model {
   public id!: number;
   public uuid!: string;
   public name!: string;
-  public geo_bounds!: object;
+  public geo_bounds!: Polygon;
   public is_active!: boolean;
   public timezone!: number;
   public createdAt!: Date;
@@ -35,7 +36,7 @@ City.init({
     allowNull: false
   },
   geo_bounds: {
-    type: DataTypes.JSON,
+    type: new DataTypes.GEOMETRY("POLYGON", 4326),
     allowNull: false
   },
   is_active: {
@@ -45,7 +46,13 @@ City.init({
   }
 }, {
   sequelize,
-  tableName: 'cities'
+  tableName: 'cities',
+  indexes: [
+    {
+      fields: ['geo_bounds'],
+      type: 'SPATIAL'
+    }
+  ]
 });
 
 export default City;

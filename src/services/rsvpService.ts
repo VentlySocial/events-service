@@ -1,3 +1,5 @@
+import { QueryTypes } from 'sequelize';
+import sequelize from '../config/db';
 import { RSVP, RSVPStatus } from '../models/rsvp';
 import { rsvpRequestService } from './rsvpRequestService';
 
@@ -30,20 +32,20 @@ export class RsvpService {
     }
   }
 
-  async getRsvpCount(eventId: number): Promise<{ [key: string]: number }> {
+  async getRsvpCount(eventId: number): Promise<number> {
     try {
-      const rsvpCounts = await RSVP.findAll({
-        where: { eventId },
-        attributes: ['status', [RSVP.sequelize!.fn('COUNT', RSVP.sequelize!.col('status')), 'count']],
-        group: ['status']
+
+      const query = "SELECT COUNT(*) as records FROM rsvps WHERE eventId = :eventId AND status = 0";
+      const c = await sequelize.query(query, {
+        replacements: { eventId },
+        type: QueryTypes.SELECT
       });
 
-      const countObject: { [key: string]: number } = {};
-      rsvpCounts.forEach((rsvp: any) => {
-        countObject[rsvp.status] = parseInt(rsvp.get('count'));
-      });
 
-      return countObject;
+      const count = (c[0] as any).records as number;
+      console.log(count);
+
+      return count;
     } catch (error: any) {
       throw new Error(`Failed to retrieve RSVP count: ${error.message}`);
     }

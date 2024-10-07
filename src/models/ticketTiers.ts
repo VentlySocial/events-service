@@ -5,13 +5,14 @@ import sequelize from '../config/db';
 export class TicketTier extends Model {
   public id!: number;
   public uuid!: string;
-  public user_id!: number;
-  public event_id!: number;
-  public ticket_limit?: number;
+  public userId!: string;
+  public eventId!: number;
+  public ticketLimit?: number;
   public expires?: Date;
-  public currency_id!: Currency;
+  public currencyId!: Currency;
   public price?: number;
   public label!: string;
+  public description!: string;
   public createdAt!: Date;
   public updatedAt!: Date;
 }
@@ -29,15 +30,15 @@ TicketTier.init({
     defaultValue: DataTypes.UUIDV4,
     unique: true
   },
-  user_id: {
+  userId: {
+    type: DataTypes.STRING(64),
+    allowNull: false
+  },
+  eventId: {
     type: DataTypes.INTEGER.UNSIGNED,
     allowNull: false
   },
-  event_id: {
-    type: DataTypes.INTEGER.UNSIGNED,
-    allowNull: false
-  },
-  ticket_limit: {
+  ticketLimit: {
     type: DataTypes.INTEGER.UNSIGNED,
     allowNull: true
   },
@@ -45,7 +46,7 @@ TicketTier.init({
     type: DataTypes.DATE,
     allowNull: true
   },
-  currency_id: {
+  currencyId: {
     type: DataTypes.INTEGER.UNSIGNED,
     allowNull: false
   },

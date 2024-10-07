@@ -1,0 +1,387 @@
+{
+    "fields": [
+        {
+            "id": "first_name",
+            "label": "First Name",
+            "description": "The first name of the individual",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "basic_info",
+            "ui_order": 1,
+            "validations": [
+                {
+                    "type": "length",
+                    "params": [
+                        3,
+                        50
+                    ]
+                },
+                {
+                    "type": "regex",
+                    "params": [
+                        "^[a-zA-Z ]*$"
+                    ]
+                },
+                {
+                    "type": "required"
+                }
+            ]
+        },
+        {
+            "id": "last_name",
+            "label": "Last Name",
+            "description": "The last name of the individual",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "basic_info",
+            "ui_order": 2,
+            "validations": [
+                {
+                    "type": "length",
+                    "params": [
+                        3,
+                        50
+                    ]
+                },
+                {
+                    "type": "regex",
+                    "params": [
+                        "^[a-zA-Z ]*$"
+                    ]
+                },
+                {
+                    "type": "required"
+                }
+            ]
+        },
+        {
+            "id": "dob",
+            "label": "Date of Birth",
+            "description": "The date of birth of the individual",
+            "type": "date",
+            "ui_type": "textbox",
+            "ui_group": "basic_info",
+            "ui_order": 3,
+            "validations": [
+                {
+                    "type": "required"
+                },
+                {
+                    "type": "date_format",
+                    "params": [
+                        "YYYY-MM-DD"
+                    ]
+                },
+                {
+                    "type": "age",
+                    "params": [
+                        18
+                    ]
+                },
+                {
+                    "type": "past_date"
+                }
+            ]
+        },
+        {
+            "id": "address_line1",
+            "label": "Address Line 1",
+            "description": "The first line of the address",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "address",
+            "ui_order": 4,
+            "validations": [
+                {
+                    "type": "required"
+                }
+            ]
+        },
+        {
+            "id": "postal_code",
+            "label": "Zip Code",
+            "description": "The zip code of the address",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "address",
+            "ui_order": 5,
+            "validations": [
+                {
+                    "type": "required"
+                },
+                {
+                    "type": "regex",
+                    "params": "^[0-9]{5}(?:-[0-9]{4})?$"
+                }
+            ]
+        },
+        {
+            "id": "city",
+            "label": "City",
+            "description": "The city of the address",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "address",
+            "ui_order": 6,
+            "validations": [
+                {
+                    "type": "required"
+                }
+            ]
+        },
+        {
+            "id": "state",
+            "label": "State",
+            "description": "The state of the address",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "address",
+            "ui_order": 7,
+            "validations": [
+                {
+                    "type": "required"
+                }
+            ]
+        },
+        {
+            "id": "email",
+            "label": "Email",
+            "description": "The email of the individual",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "contact",
+            "ui_order": 8,
+            "validations": [
+                {
+                    "type": "required"
+                },
+                {
+                    "type": "email"
+                }
+            ]
+        },
+        {
+            "id": "phone",
+            "label": "Phone",
+            "description": "The phone number of the individual",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "contact",
+            "ui_order": 9,
+            "validations": [
+                {
+                    "type": "required"
+                },
+                {
+                    "type": "regex",
+                    "params": "^[0-9]{10}$"
+                }
+            ]
+        },
+        {
+            "id": "last_four_ssn",
+            "label": "Last Four Digits of SSN",
+            "description": "The last four digits of the individual's SSN",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "tax",
+            "ui_order": 10,
+            "validations": [
+                {
+                    "type": "required"
+                },
+                {
+                    "type": "regex",
+                    "params": "^[0-9]{4}$"
+                }
+            ]
+        },
+        {
+            "id": "business_type",
+            "label": "Business Type",
+            "description": "The type of business",
+            "type": "string",
+            "ui_type": "dropdown",
+            "ui_group": "business",
+            "ui_order": 11,
+            "validations": [
+                {
+                    "type": "required"
+                }
+            ],
+            "options": [
+                {
+                    "value": "sole_proprietorship",
+                    "label": "Sole Proprietorship"
+                },
+                {
+                    "value": "partnership",
+                    "label": "Partnership"
+                },
+                {
+                    "value": "llc",
+                    "label": "Limited Liability Company (LLC)"
+                },
+                {
+                    "value": "corporation",
+                    "label": "Corporation"
+                },
+                {
+                    "value": "nonprofit",
+                    "label": "Nonprofit Organization"
+                }
+            ]
+        },
+        {
+            "id": "owners_provided",
+            "label": "Owners Provided",
+            "description": "Indicates whether the business owners have been provided",
+            "type": "boolean",
+            "ui_type": "checkbox",
+            "ui_group": "business",
+            "ui_order": 12,
+            "validations": [
+                {
+                    "type": "required"
+                }
+            ]
+        },
+        {
+            "id": "job_title",
+            "label": "Job Title",
+            "description": "The job title of the individual",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "business_representative",
+            "ui_order": 12,
+            "validations": [
+                {
+                    "type": "required"
+                },
+                {
+                    "type": "length",
+                    "params": [
+                        2,
+                        100
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "business_name",
+            "label": "Business Name",
+            "description": "The name of the business",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "business",
+            "ui_order": 11,
+            "validations": [
+                {
+                    "type": "required"
+                }
+            ]
+        },
+        {
+            "id": "business_tax_id",
+            "label": "Business Tax ID",
+            "description": "The tax ID of the business",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "business_tax_id",
+            "ui_order": 12,
+            "validations": [
+                {
+                    "type": "required"
+                },
+                {
+                    "type": "regex",
+                    "params": "^[0-9]{9}$"
+                }
+            ]
+        },
+        {
+            "id": "business_address_line1",
+            "label": "Business Address Line 1",
+            "description": "The first line of the business address",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "business_address",
+            "ui_order": 13,
+            "validations": [
+                {
+                    "type": "required"
+                }
+            ]
+        },
+        {
+            "id": "business_postal_code",
+            "label": "Business ZIP Code",
+            "description": "The ZIP code of the business",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "business_address",
+            "ui_order": 14,
+            "validations": [
+                {
+                    "type": "required"
+                },
+                {
+                    "type": "regex",
+                    "params": "^[0-9]{5}(-[0-9]{4})?$"
+                }
+            ]
+        },
+        {
+            "id": "business_state",
+            "label": "Business State",
+            "description": "The state where the business is located",
+            "type": "string",
+            "ui_type": "dropdown",
+            "ui_group": "business_address",
+            "ui_order": 15,
+            "validations": [
+                {
+                    "type": "required"
+                }
+            ]
+        },
+        {
+            "id": "business_city",
+            "label": "Business City",
+            "description": "The city where the business is located",
+            "type": "string",
+            "ui_type": "textbox",
+            "ui_group": "business_address",
+            "ui_order": 16,
+            "validations": [
+                {
+                    "type": "required"
+                }
+            ]
+        }
+    ],
+    "required_fields": {
+        "individual": [
+            "first_name",
+            "last_name",
+            "dob",
+            "address_line1",
+            "postal_code",
+            "city",
+            "state",
+            "email",
+            "phone",
+            "last_four_ssn"
+        ],
+        "business": [
+            "business_name",
+            "business_tax_id",
+            "business_type",
+            "business_address_line1",
+            "business_postal_code",
+            "business_city",
+            "business_state",
+            "job_title"
+        ]
+    }
+}

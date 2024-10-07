@@ -8,7 +8,10 @@ export const createEvent = async (req: AuthenticatedRequest, res: Response, next
     try {
         const newEvent = req.body as NewEvent;
         const createdEvent = await eventService.createEvent(newEvent, req.user!.uuid);
-        res.status(201).json(translateEvent(createdEvent, req.user?.uuid));
+
+        const userUuid = req.user?.uuid;
+
+        res.status(201).json(await translateEvent(createdEvent, userUuid));
     } catch (error: any) {
         res.status(400).json({ message: error.message });
     }
@@ -18,7 +21,7 @@ export const updateEvent = async (req: AuthenticatedRequest, res: Response, next
     const { uuid } = req.params;
     try {
         const event = await eventService.updateEvent((await eventService.getEventIdByUuid(uuid))!, req.body);
-        res.status(200).json(translateEvent(event, req.user?.uuid));
+        res.status(200).json(await translateEvent(event, req.user?.uuid));
     } catch (error: any) {
         res.status(400).json({ message: error.message });
     }

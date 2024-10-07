@@ -2,10 +2,11 @@ import { Event, EventVisibility, getShortUrl } from '../models/event'; // Adjust
 import { RSVP } from '../models/rsvp';
 import { TicketTier } from '../models/ticketTiers';
 import { Currency } from '../models/currency';
-import { Op, UUIDV4 } from 'sequelize'; // Add this import
+import { Op } from 'sequelize'; // Add this import
 import { LRUCache } from 'lru-cache';
 import NewEvent from '../models/newEvent';
 import { EventCohost } from '../models/eventCohost';
+import { v4 as uuidv4 } from 'uuid';
 
 export class EventService {
 
@@ -45,15 +46,14 @@ export class EventService {
         }
     }
 
-    async createEvent(eventData: NewEvent, userId: string) {
+    async createEvent(eventData: NewEvent, userId: string) : Promise<Event> {
         try {
             const newEvent = await Event.create({
                 categoryId: eventData.categoryId,
                 cityId: eventData.cityId,
                 visibility: eventData.visibility,
                 language: eventData.language,
-                latitude: eventData.latitude,
-                longitude: eventData.longitude,
+                location: eventData.location,
                 location_label: eventData.location_label,
                 name: eventData.name,
                 description: eventData.description,
@@ -62,10 +62,10 @@ export class EventService {
                 rsvpType: eventData.rsvpType,
                 photoId: eventData.photoId,
                 photoBlurhash: eventData.photoBlurhash,
-                uuid: UUIDV4().toString({ length: 10 }),
-                shortUrl: UUIDV4().toString({ length: 10 }),
+                uuid: uuidv4().toString(),
+                shortUrl: uuidv4().toString(),
                 userId: userId,
-                eventInvitationType: 0,
+                eventInvitationTypeId: 0,
                 organizationId: eventData.organizationId,
             });
             const shortUrl = await getShortUrl(newEvent.id);
@@ -75,12 +75,14 @@ export class EventService {
             for (const ticketTier of eventData.ticketTiers) {
                 await TicketTier.create({
                     eventId: newEvent.id,
+                    userId: userId,
                     name: ticketTier.name,
                     description: ticketTier.description,
                     price: ticketTier.price,
+                    label: ticketTier.label,
                     currencyId: ticketTier.currencyId,
-                    quantity: ticketTier.quantity,
-                    expiresAt: ticketTier.expiresAt
+                    ticketLimit: ticketTier.ticketLimit,
+                    expires: ticketTier.expires
                 });
             }
 
@@ -96,6 +98,7 @@ export class EventService {
             if (!event) {
                 throw new Error('Event not found');
             }
+            console.log(eventData);
             await event.update(eventData);
             return event;
         } catch (error: any) {
