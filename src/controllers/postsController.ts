@@ -1,0 +1,225 @@
+import { Request, Response } from 'express';
+import { postsService } from '../services/postsService';
+import { Post, translatePost, translatePosts } from '../models/post';
+import { NewPost } from '../models/newpost';
+import { AuthenticatedRequest } from '../middlewares/auth';
+import { v4 as uuidv4 } from 'uuid';
+import { citiesService } from '../services/citiesService';
+import { eventService } from '../services/eventService';
+
+export class PostsController {
+  async createCityPost(req: AuthenticatedRequest, res: Response) {
+    try {
+      const cityUuid = req.params.uuid;
+
+      const city = await citiesService.getCityByUuid(cityUuid);
+
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
+
+      const newPost: NewPost = req.body;
+
+      const post = new Post({ text: newPost.text, userId: req.user!.id, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: city.id, postedOn: new Date(), postTypeId: 1, uuid: uuidv4(), parentId: null, eventId: null, organizationId: null });
+
+      const createdPost = await postsService.createPost(post);
+
+      if (createdPost) {
+        res.status(201).json(translatePost(createdPost));
+      } else {
+        res.status(404).json({ error: 'Post not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to create post' });
+    }
+  }
+
+  async createEventPost(req: AuthenticatedRequest, res: Response) {
+    try {
+      const eventUuid = req.params.uuid;
+      const eventId = await eventService.getEventIdByUuid(eventUuid);
+      if (!eventId) {
+        return res.status(404).json({ error: 'Event not found' });
+      }
+      const event = await eventService.getEvent(eventId);
+      if (!event) {
+        return res.status(404).json({ error: 'Event not found' });
+      }
+      const newPost: NewPost = req.body;
+
+      const post = new Post({ text: newPost.text, userId: req.user!.id, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: event.cityId, postedOn: new Date(), postTypeId: 1, uuid: uuidv4(), parentId: null, eventId: eventId, organizationId: event.organizationId });
+
+      const createdPost = await postsService.createPost(post);
+      if (createdPost) {
+        res.status(201).json(translatePost(createdPost));
+      } else {
+        res.status(404).json({ error: 'Post not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to create post' });
+    }
+  }
+
+  async createPostComment(req: AuthenticatedRequest, res: Response) {
+    try {
+      const postUuid = req.params.uuid;
+
+      const parentPost = await postsService.getPostByUuid(postUuid);
+      if (!parentPost) {
+        return res.status(404).json({ error: 'Post not found' });
+      }
+
+      const newPost: NewPost = req.body;
+
+      const post = new Post({ text: newPost.text, userId: req.user!.id, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: parentPost.cityId, postedOn: new Date(), postTypeId: 2, uuid: uuidv4(), parentId: parentPost.id, eventId: parentPost.eventId, organizationId: parentPost.organizationId });
+
+      const createdPost = await postsService.createPost(post);
+      if (createdPost) {
+        res.status(201).json(translatePost(createdPost));
+      } else {
+        res.status(404).json({ error: 'Post not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to create post' });
+    }
+  }
+
+  async createOrganizationPost(req: AuthenticatedRequest, res: Response) {
+
+  }
+
+  async getPostsByOrganization(req: Request, res: Response) {
+
+  }
+
+  async getPostById(req: Request, res: Response) {
+    try {
+      const post = await postsService.getPostByUuid(req.params.uuid);
+      if (post) {
+        res.json(translatePost(post));
+      } else {
+        res.status(404).json({ error: 'Post not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to retrieve post' });
+    }
+  }
+
+  async deletePost(req: AuthenticatedRequest, res: Response) {
+    try {
+      const post = await postsService.getPostByUuid(req.params.uuid);
+      if (!post) {
+        return res.status(404).json({ error: 'Post not found' });
+      }
+      if (post.userId !== req.user!.uuid) {
+        return res.status(403).json({ error: 'You are not authorized to delete this post' });
+      }
+      const deletedCount = await postsService.deletePostByUuid(req.params.uuid);
+      if (deletedCount > 0) {
+        res.status(204).send();
+      } else {
+        res.status(404).json({ error: 'Post not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to delete post' });
+    }
+  }
+
+  async getPostsByCity(req: Request, res: Response) {
+    try {
+      const { limit, offset } = req.query;
+      const cityUuid = req.params.uuid;
+
+      const city = await citiesService.getCityByUuid(cityUuid);
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
+
+      const posts = await postsService.getPostsByCity(
+        city.id,
+        Number(limit) || 10,
+        Number(offset) || 0
+      );
+      res.json(translatePosts(posts));
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to retrieve posts' });
+    }
+  }
+
+  async getPostsByEvent(req: Request, res: Response) {
+    try {
+      const eventUuid = req.params.uuid;
+      const { limit, offset } = req.query;
+      const eventId = await eventService.getEventIdByUuid(eventUuid);
+      if (!eventId) {
+        return res.status(404).json({ error: 'Event not found' });
+      }
+      const posts = await postsService.getPostsByEvent(
+        eventId,
+        Number(limit) || 10,
+        Number(offset) || 0
+      );
+      res.json(translatePosts(posts));
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to retrieve posts' });
+    }
+  }
+
+  async getPostsByUser(req: Request, res: Response) {
+    try {
+      const userUuid = req.params.uuid;
+      const { limit, offset } = req.query;
+
+      const posts = await postsService.getPostsByUser(
+        userUuid,
+        Number(limit) || 10,
+        Number(offset) || 0
+      );
+      res.json(translatePosts(posts));
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to retrieve posts' });
+    }
+  }
+
+  async likePost(req: Request, res: Response) {
+    try {
+      const { postId, userId } = req.body;
+      const likeCount = await postsService.likePost(postId, userId);
+      res.json({ likeCount });
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to like post' });
+    }
+  }
+
+  async unlikePost(req: Request, res: Response) {
+    try {
+      const { postId, userId } = req.body;
+      const likeCount = await postsService.unlikePost(postId, userId);
+      res.json({ likeCount });
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to unlike post' });
+    }
+  }
+
+  async getPostComments(req: Request, res: Response) {
+    try {
+      const postUuid = req.params.uuid;
+      const { limit, offset } = req.query;
+      const post = await postsService.getPostByUuid(postUuid);
+      if (!post) {
+        return res.status(404).json({ error: 'Post not found' });
+      }
+      await postsService.getPostComments(
+        post.id,
+        Number(limit) || 10,
+        Number(offset) || 0
+      ).then(comments => {
+        res.json(translatePosts(comments));
+      });
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to retrieve comments' });
+    }
+  }
+}
+
+export const postsController = new PostsController();

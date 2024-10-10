@@ -1,0 +1,16 @@
+meta {
+  name: Locate closest city
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{BASE_URL}}cities?latitude=37.437898&longitude=-122.153128
+  body: none
+  auth: none
+}
+
+params:query {
+  latitude: 37.437898
+  longitude: -122.153128
+}

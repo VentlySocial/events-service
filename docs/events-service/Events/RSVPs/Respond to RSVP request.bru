@@ -1,0 +1,24 @@
+meta {
+  name: Respond to RSVP request
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{BASE_URL}}events/:uuid/requests/:userId
+  body: json
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+  userId: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {"accepted": true}
+}

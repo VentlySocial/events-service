@@ -1,0 +1,23 @@
+meta {
+  name: Respond to cohost invite
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{BASE_URL}}events/:uuid/cohosts
+  body: json
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {"accepted": true}
+}

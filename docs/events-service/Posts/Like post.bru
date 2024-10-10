@@ -1,0 +1,19 @@
+meta {
+  name: Like post
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{BASE_URL}}posts/:uuid/likes
+  body: json
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}

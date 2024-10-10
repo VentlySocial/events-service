@@ -1,0 +1,23 @@
+meta {
+  name: Create invitation
+  type: http
+  seq: 1
+}
+
+post {
+  url: /event/:uuid/invites
+  body: json
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {"phoneNumber": "", "firstName": "", "lastName": "", "email": ""}
+}

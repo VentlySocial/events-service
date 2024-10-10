@@ -1,0 +1,59 @@
+import { AuthenticatedRequest } from '../middlewares/auth';
+import { NextFunction, Response } from 'express';
+import { rsvpService } from '../services/rsvpService';
+import { rsvpRequestService } from '../services/rsvpRequestService';
+import { eventService } from '../services/eventService';
+import { RSVPStatus } from '../models/rsvp';
+import { RSVPType } from '../models/event';
+import { ticketTierService } from '../services/ticketTierService';
+
+export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    const eventUuid = req.params.uuid;
+    const userUuid = req.user!.uuid;
+    const { status, stripeTransactionId, ticketTierId } = req.body;
+
+    var ttId;
+    if (ticketTierId) {
+        ttId = await ticketTierService.getTicketTierIdByUuid(ticketTierId)
+    }
+
+    try {
+        const eventId = await eventService.getEventIdByUuid(eventUuid);
+        if (!eventId) {
+            return res.status(404).json({ message: 'Event not found' });
+        }
+
+        const event = await eventService.getEvent(eventId);
+        if (!event) {
+            return res.status(404).json({ message: 'Event not found' });
+        }
+        
+        if (event.rsvpType === RSVPType.OPEN) {
+            if (!Object.values(RSVPStatus).includes(status)) {
+                return res.status(400).json({ message: 'Invalid RSVP status' });
+            }
+            
+            if (status === RSVPStatus.GOING && !ttId) {
+                return res.status(400).json({ message: 'Ticket tier is required for GOING status' });
+            }
+            
+            await rsvpService.rsvp(eventId, userUuid, status, ttId, stripeTransactionId);
+            res.status(200).json({ message: 'RSVP successful' });
+        } else if (event.rsvpType === RSVPType.REQUEST_TO_JOIN) {
+            const newRsvpRequest = await rsvpRequestService.createRsvpRequest(eventId, userUuid);
+            res.status(201).json(newRsvpRequest);
+        }
+    } catch (error: any) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+export const getRsvpsByEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    const { eventId } = req.params;
+    try {
+        const rsvps = await rsvpService.getRsvps(eventId);
+        res.status(200).json(rsvps);
+    } catch (error: any) {
+        res.status(400).json({ message: error.message });
+    }
+};  

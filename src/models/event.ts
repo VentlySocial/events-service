@@ -1,0 +1,207 @@
+import { Model, DataTypes, Sequelize } from 'sequelize';
+import { Category } from './category';
+import { TicketTier } from './ticketTiers';
+import { rsvpService } from '../services/rsvpService';
+import sequelize from '../config/db';
+import { ShortUrlEncoder } from '../utils/shortUrls';
+import { Point } from './point';
+
+export enum EventVisibility {
+  PUBLIC = 0,
+  INVITE_ONLY = 1
+}
+
+export enum RSVPType {
+  OPEN = 0,
+  REQUEST_TO_JOIN = 1
+}
+
+export enum EVENT_INVITATION_TYPE {
+  SINGLE_URL = 0
+}
+
+export class Event extends Model {
+  public id!: number;
+  public uuid!: string;
+  public shortUrl!: string;
+  public userId?: string;
+  public organizationId?: string;
+  public cityId!: number;
+  public name!: string;
+  public language!: string;
+  public location!: Point;
+  public location_label!: string;
+  public description?: string;
+  public photoId?: string;
+  public photoBlurhash?: string;
+  public start!: Date;
+  public end?: Date;
+  public eventInvitationTypeId!: EVENT_INVITATION_TYPE;
+  public visibility!: EventVisibility;
+  public rsvpType!: RSVPType;
+  public categoryId!: Category;
+}
+
+Event.init({
+  id: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    autoIncrement: true,
+    primaryKey: true,
+  },
+  uuid: {
+    type: DataTypes.STRING(64),
+    defaultValue: DataTypes.UUIDV4,
+    allowNull: false
+  },
+  shortUrl: {
+    type: DataTypes.STRING(64),
+    allowNull: false
+  },
+  userId: {
+    type: DataTypes.STRING(64),
+    allowNull: false,
+  },
+  organizationId: {
+    type: DataTypes.STRING(64),
+    allowNull: true,
+  },
+  name: {
+    type: new DataTypes.STRING(128),
+    allowNull: false,
+    validate: {
+      notEmpty: true,
+    }
+  },
+  location: {
+    type: new DataTypes.GEOMETRY("POINT", 4326),
+    allowNull: false,
+    
+  },
+  location_label: {
+    type: new DataTypes.STRING(128),
+    allowNull: false,
+  },
+  description: {
+    type: new DataTypes.TEXT,
+    allowNull: true,
+  },
+  photoId: {
+    type: DataTypes.STRING(64),
+    allowNull: true,
+  },
+  photoBlurhash: {
+    type: new DataTypes.STRING(128),
+    allowNull: true,
+  },
+  start: {
+    type: DataTypes.DATE,
+    allowNull: false,
+    validate: {
+      isDate: true,
+    }
+  },
+  end: {
+    type: DataTypes.DATE,
+    allowNull: true,
+    validate: {
+      isDate: true
+    }
+  },
+  eventInvitationTypeId: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: false,
+  },
+  visibility: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+  language: {
+    type: new DataTypes.STRING(64),
+    allowNull: false,
+  },
+  categoryId: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: false,
+  },
+  rsvpType: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+  cityId: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: false,
+  }
+}, {
+  sequelize,
+  tableName: 'events',  // Specify the table name as needed
+  timestamps: true,     // Enable timestamps (createdAt, updatedAt)
+  indexes: [
+    {
+      fields: ['location'],
+      type: 'SPATIAL'
+    }
+  ]
+});
+
+export async function translateEvent(event: Event, userId?: string) {
+  if (userId) {
+    return {
+      id: event.uuid,
+      shortUrl: event.shortUrl,
+      userId: event.userId,
+      organizationId: event.organizationId,
+      name: event.name,
+      location: event.location,
+      locationLabel: event.location_label,
+      description: event.description,
+      photoId: event.photoId,
+      photoBlurhash: event.photoBlurhash,
+      eventInvitationTypeId: event.eventInvitationTypeId,
+      start: event.start,
+      end: event.end,
+      visibility: event.visibility,
+      language: event.language,
+      categoryId: event.categoryId,
+      rsvp: await rsvpService.getRsvpCount(event.id),
+      hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId)
+    };
+
+  } else {
+
+    return {
+      id: event.uuid,
+      shortUrl: event.shortUrl,
+      userId: event.userId,
+      organizationId: event.organizationId,
+      name: event.name,
+      location: event.location,
+      locationLabel: event.location_label,
+      description: event.description,
+      photoId: event.photoId,
+      photoBlurhash: event.photoBlurhash,
+      start: event.start,
+      end: event.end,
+      eventInvitationTypeId: event.eventInvitationTypeId,
+      visibility: event.visibility,
+      language: event.language,
+      categoryId: event.categoryId,
+      rsvp: await rsvpService.getRsvpCount(event.id),
+    };
+  }
+}
+
+
+export async function translateEvents(events: Event[], userId?: string) {
+
+  return await Promise.all(events.map(async (event) => {
+  return (await translateEvent(event, userId)) 
+  }));
+
+}
+
+export async function getShortUrl(eventId: number) {
+  const shortUrl = ShortUrlEncoder.encode(eventId + 100000);
+  return shortUrl;
+}
+
+export default Event;

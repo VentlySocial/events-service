@@ -1,0 +1,15 @@
+meta {
+  name: Get RSVPs
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}events/:uuid/rsvps
+  body: none
+  auth: none
+}
+
+params:path {
+  uuid: 
+}

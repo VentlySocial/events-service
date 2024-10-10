@@ -1,0 +1,16 @@
+meta {
+  name: Get city for location
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{BASE_URL}}cities?latitude&longitude
+  body: none
+  auth: none
+}
+
+params:query {
+  latitude: 
+  longitude: 
+}

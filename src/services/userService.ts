@@ -1,0 +1,116 @@
+import axios from 'axios';
+import NodeCache from 'node-cache';
+import services from '../config/services';
+import systemAuthToken from '../utils/systemAuthToken';
+import { LRUCache } from 'lru-cache';
+import { User } from '../models/user';
+import { normalizePhoneNumber } from '../utils/phoneNumber';
+class UserService {
+    private userCache: LRUCache<string, User>;
+    private organizationsForUserCache: LRUCache<string, string[]>;
+
+    constructor() {
+        this.userCache = new LRUCache<string, User>({ max: 10000, ttl: 1000 * 60 * 1 });
+        this.organizationsForUserCache = new LRUCache<string, string[]>({ max: 100000, ttl: 1000 * 60 * 1 });
+    }
+
+    async getUserOrganizationIds(uuid: string): Promise<string[]> {
+        const cachedOrganizationIds = this.organizationsForUserCache.get(uuid);
+        if (cachedOrganizationIds) {
+            return cachedOrganizationIds;
+        }
+        const response = await axios.get(`${services.userDataServiceUrl}/internal/users/${uuid}/organizations`, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+        if (!response || !response.data) {
+            return [];
+        }
+        const organizationIds = response.data.organizations.map((organization: any) => organization.uuid);
+        this.organizationsForUserCache.set(uuid, organizationIds);
+        return organizationIds;
+    }
+
+    async getUser(uuid: string): Promise<User> {
+        const cachedUser = this.userCache.get(uuid);
+        if (cachedUser) {
+            return cachedUser;
+        }
+
+        try {
+            const response = await axios.get(`${services.userDataServiceUrl}/internal/users/${uuid}`, {
+                headers: {
+                    Authorization: `Bearer ` + systemAuthToken
+                }
+            });
+            const user: User = response.data.user;
+            this.userCache.set(uuid, user);
+            return user;
+        } catch (error) {
+            throw new Error(`Failed to fetch user: ${error}`);
+        }
+    }
+
+    async getUserByPhoneNumber(phoneNumber: string): Promise<User> {
+        const normalizedPhoneNumber = normalizePhoneNumber(phoneNumber);
+        const response = await axios.get(`${services.userDataServiceUrl}/internal/users`, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            },
+            params: {
+                phoneNumber: normalizedPhoneNumber
+            }
+        });
+        return response.data.user;
+    }
+
+    async createUserForPhoneNumber(phoneNumber: string, firstName?: string, lastName?: string): Promise<User> {
+        const normalizedPhoneNumber = normalizePhoneNumber(phoneNumber);
+        const response = await axios.post(`${services.userDataServiceUrl}/internal/users`, {
+            phoneNumber: normalizedPhoneNumber,
+            firstName: firstName,
+            lastName: lastName
+        }, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+        return response.data;
+    }
+
+    async isOwnerOfOrganization(userId: string, organizationId: string) {
+        const organizations = await this.getUserOrganizationIds(userId);
+        if(organizations.includes(organizationId)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    async cacheUsers(uuids: string[]) {
+
+        const cachedUsers: { [key: string]: User } = {};
+        for (const uuid of uuids) {
+            const cachedUser = this.userCache.get(uuid);
+            if (cachedUser) {
+                cachedUsers[uuid] = cachedUser;
+            }
+        }
+
+        const uncachedUsers = uuids.filter(uuid => !cachedUsers[uuid]);
+
+        if (uncachedUsers.length > 0) {
+            const response = await axios.post(`${services.userDataServiceUrl}/internal/users/batch`, { uuids: uncachedUsers }, {
+                headers: {
+                    Authorization: `Bearer ` + systemAuthToken
+                }
+            });
+            const users: User[] = response.data;
+            users.map(user => { this.userCache.set(user.uuid, user); });
+        }
+    }
+}
+
+const userService = new UserService();
+export default userService;
