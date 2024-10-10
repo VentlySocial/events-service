@@ -1,6 +1,8 @@
 import { TicketTier } from '../models/ticketTiers';
 import { Currency } from '../models/currency';
 import { LRUCache } from 'lru-cache';
+import { NewTicketTier } from '../models/newTicketTier';
+import { rsvpService } from './rsvpService';
 
 export class TicketTierService {
 
@@ -64,6 +66,47 @@ export class TicketTierService {
             return result;
         } catch (error: any) {
             throw new Error(`Error deleting price: ${error.message}`);
+        }
+    }
+
+    async getRemainingTicketsForTier(ticketTierId: number) {
+        try {
+            const ticketTier = await TicketTier.findByPk(ticketTierId);
+
+            if (!ticketTier) {
+                throw new Error('Ticket tier not found');
+            }
+
+            if (!ticketTier.ticketLimit) {
+                return -1;
+            }
+
+            const rsvpCount = await rsvpService.getRsvpCountForTier(ticketTierId);
+            const remainingTickets = ticketTier.ticketLimit - rsvpCount;
+            return remainingTickets;
+        } catch (error: any) {
+            throw new Error(`Error fetching remaining tickets for tier: ${error.message}`);
+        }
+    }
+
+    async updateTicketTier(ticketTierId: number, ticketTierData: NewTicketTier) {
+        try {
+            const ticketTier = await TicketTier.findByPk(ticketTierId);
+            if (!ticketTier) {
+                throw new Error('Ticket tier not found');
+            }
+
+            
+            ticketTier.expires = ticketTierData.expires;
+            ticketTier.ticketLimit = ticketTierData.ticketLimit;
+            ticketTier.price = ticketTierData.price;
+            ticketTier.label = ticketTierData.label;
+            ticketTier.description = ticketTierData.description;
+
+            await ticketTier.save();
+            return ticketTier;
+        } catch (error: any) {
+            throw new Error(`Error updating ticket tier: ${error.message}`);
         }
     }
 

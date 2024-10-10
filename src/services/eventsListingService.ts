@@ -94,7 +94,7 @@ export class EventsListingService {
                 eventIdsCohostOrganization = await EventCohost.findAll({
                     attributes: ['eventId'],
                     where: {
-                        organizationId: userService.getUserOrganizationIds(userId)
+                        organizationId: userOrganizationIds
                     }
                 });
             }
@@ -132,6 +132,7 @@ export class EventsListingService {
             return events;
 
         } catch (error: any) {
+            console.log(error);
             throw new Error(`Error fetching events user is cohost or organizer of: ${error.message}`);
         }
     }

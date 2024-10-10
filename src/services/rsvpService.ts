@@ -13,12 +13,22 @@ export class RsvpService {
       if (rsvp && status == RSVPStatus.NOT_GOING) {
         await rsvp.destroy();
       } else if(!rsvp) {
+        
         await RSVP.create({ userId, eventId, ticketTierId, stripeTransactionId, status });
       } else {
         throw new Error(`Already RSVPed!`);
       }
     } catch (error: any) {
       throw new Error(`Failed to RSVP: ${error.message}`);
+    }
+  }
+
+  async getRsvpCountForTier(ticketTierId: number) {
+    try {
+      const count = await RSVP.count({ where: { ticketTierId } });
+      return count;
+    } catch (error: any) {
+      throw new Error(`Failed to get RSVP count for tier: ${error.message}`);
     }
   }
 
