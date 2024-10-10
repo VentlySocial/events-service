@@ -1,6 +1,6 @@
 # Vently User Data Service
 
-Description: This events data service was developed as part of Vently's microservice architecture. It contains the core logic to allow creating and updating users.
+Description: This user data service was developed as part of Vently's microservice architecture. It contains the core logic to allow creating and updating users.
 
 Technologies Used:
 - Node.js Project

@@ -1,0 +1,28 @@
+import express from 'express';
+import config from './config/config';
+import bodyParser from 'body-parser';
+import eventsRoutes from './routes/eventsRoutes';
+import healthcheckRoutes from './routes/healthcheckRoutes';
+import currenciesRoutes from './routes/currenciesRoutes';
+import postsRoutes from './routes/postsRoutes';
+import citiesRoutes from './routes/citiesRoutes';
+import sequelize from './config/db';
+const app = express();
+app.use(bodyParser.json());
+
+
+
+eventsRoutes(app);
+currenciesRoutes(app);
+healthcheckRoutes(app);
+citiesRoutes(app);
+postsRoutes(app);
+
+// Start the server
+app.listen(config.port, async () => {
+  console.log(`Server is running on port ${config.port}`);
+});
+
+
+
+export default app

@@ -1,0 +1,23 @@
+meta {
+  name: RSVP
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{BASE_URL}}events/:uuid/rsvps
+  body: json
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {"status": 0, "stripeTransactionId": "", "ticketTierId": ""}
+}

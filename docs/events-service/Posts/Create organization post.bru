@@ -1,0 +1,23 @@
+meta {
+  name: Create organization post
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{BASE_URL}}organization/:uuid/posts
+  body: json
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {"text": "text", "photoId": "", "photoBlurHash": ""}
+}

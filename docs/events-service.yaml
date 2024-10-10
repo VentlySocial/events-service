@@ -1,0 +1,883 @@
+openapi: 3.0.0
+info:
+  title: events-service
+  version: 1.0.0
+paths:
+  /cities:
+    get:
+      summary: Locate closest city
+      operationId: Locate closest city
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: lat
+          in: query
+          description: ''
+          required: true
+          example: ''
+        - name: lon
+          in: query
+          description: ''
+          required: true
+          example: ''
+  /cities/:uuid:
+    get:
+      summary: Get city
+      operationId: Get city
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+  /currencies:
+    get:
+      summary: Get currencies
+      operationId: Get currencies
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+  /city/:uuid/posts:
+    post:
+      summary: Create city post
+      operationId: Create city post
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      requestBody:
+        $ref: '#/components/requestBodies/create_city_post'
+      security:
+        create_city_post: []
+    get:
+      summary: Get posts for city
+      operationId: Get posts for city
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: limit
+          in: query
+          description: ''
+          required: true
+          example: '10'
+        - name: offset
+          in: query
+          description: ''
+          required: true
+          example: '0'
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_posts_for_city: []
+  /event/:uuid/posts:
+    post:
+      summary: Create event post
+      operationId: Create event post
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      requestBody:
+        $ref: '#/components/requestBodies/create_event_post'
+      security:
+        create_event_post: []
+    get:
+      summary: Get posts for event
+      operationId: Get posts for event
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_posts_for_event: []
+  /organization/:uuid/posts:
+    post:
+      summary: Create organization post
+      operationId: Create organization post
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      requestBody:
+        $ref: '#/components/requestBodies/create_organization_post'
+      security:
+        create_organization_post: []
+  /posts/:uuid/comments:
+    post:
+      summary: Create post comment
+      operationId: Create post comment
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      requestBody:
+        $ref: '#/components/requestBodies/create_post_comment'
+      security:
+        create_post_comment: []
+    get:
+      summary: Get post comments
+      operationId: Get post comments
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_post_comments: []
+  /posts/:uuid:
+    delete:
+      summary: Delete post
+      operationId: Delete post
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        delete_post: []
+    get:
+      summary: Get post
+      operationId: Get post
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_post: []
+  /user/:uuid/posts:
+    get:
+      summary: Get posts for user
+      operationId: Get posts for user
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_posts_for_user: []
+  /organizations/:uuid/posts:
+    get:
+      summary: Get posts for organization
+      operationId: Get posts for organization
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_posts_for_organization: []
+  /posts/:uuid/likes:
+    put:
+      summary: Like post
+      operationId: Like post
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        like_post: []
+    delete:
+      summary: Unlike post
+      operationId: Unlike post
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        unlike_post: []
+  /events/:uuid/ticket_tiers:
+    get:
+      summary: Get ticket tiers for event
+      operationId: Get ticket tiers for event
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+    post:
+      summary: Create ticket tier for event
+      operationId: Create ticket tier for event
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      requestBody:
+        $ref: '#/components/requestBodies/create_ticket_tier_for_event'
+      security:
+        create_ticket_tier_for_event: []
+    delete:
+      summary: Delete ticket tier for event
+      operationId: Delete ticket tier for event
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      requestBody:
+        $ref: '#/components/requestBodies/delete_ticket_tier_for_event'
+      security:
+        delete_ticket_tier_for_event: []
+  /events/:uuid/cohosts:
+    get:
+      summary: Get event cohosts
+      operationId: Get event cohosts
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+    post:
+      summary: Invite event cohost
+      operationId: Invite event cohost
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      requestBody:
+        $ref: '#/components/requestBodies/invite_event_cohost'
+      security:
+        invite_event_cohost: []
+    put:
+      summary: Respond to cohost invite
+      operationId: Respond to cohost invite
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      requestBody:
+        $ref: '#/components/requestBodies/respond_to_cohost_invite'
+      security:
+        respond_to_cohost_invite: []
+    delete:
+      summary: Remove event cohost
+      operationId: Remove event cohost
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      requestBody:
+        $ref: '#/components/requestBodies/remove_event_cohost'
+      security:
+        remove_event_cohost: []
+  /events/:uuid/rsvps:
+    put:
+      summary: RSVP
+      operationId: RSVP
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      requestBody:
+        $ref: '#/components/requestBodies/rsvp'
+      security:
+        rsvp: []
+    get:
+      summary: Get RSVPs
+      operationId: Get RSVPs
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+  /events/:uuid/requests:
+    get:
+      summary: Get RSVP requests
+      operationId: Get RSVP requests
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_rsvp_requests: []
+  /events/:uuid/requests/:userId:
+    put:
+      summary: Respond to RSVP request
+      operationId: Respond to RSVP request
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+        - name: userId
+          in: query
+          description: ''
+          required: true
+          example: ''
+      requestBody:
+        $ref: '#/components/requestBodies/respond_to_rsvp_request'
+      security:
+        respond_to_rsvp_request: []
+  /events/:uuid/payments:
+    get:
+      summary: Get payment link
+      operationId: Get payment link
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_payment_link: []
+  /events:
+    get:
+      summary: Get events for location
+      operationId: Get events for location
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: cityId
+          in: query
+          description: ''
+          required: true
+          example: ''
+        - name: past
+          in: query
+          description: ''
+          required: true
+          example: 'true'
+        - name: attending
+          in: query
+          description: ''
+          required: true
+          example: 'true'
+        - name: hosting
+          in: query
+          description: ''
+          required: true
+          example: 'true'
+        - name: lat
+          in: query
+          description: ''
+          required: true
+          example: '-40'
+        - name: lon
+          in: query
+          description: ''
+          required: true
+          example: '40'
+        - name: zoom
+          in: query
+          description: ''
+          required: true
+          example: ''
+        - name: categoryId
+          in: query
+          description: ''
+          required: true
+          example: '1'
+        - name: keyword
+          in: query
+          description: ''
+          required: true
+          example: ''
+        - name: offset
+          in: query
+          description: ''
+          required: true
+          example: '0'
+        - name: limit
+          in: query
+          description: ''
+          required: true
+          example: '10'
+    post:
+      summary: Create event
+      operationId: Create event
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      security:
+        create_event: []
+  /events/:uuid:
+    post:
+      summary: Update event
+      operationId: Update event
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        update_event: []
+    delete:
+      summary: Delete event
+      operationId: Delete event
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        delete_event: []
+servers:
+  - url: https://dev.ventlyapp.com
+components:
+  schemas:
+    create_city_post:
+      type: object
+      properties:
+        text:
+          type: string
+        photoId:
+          type: string
+        photoBlurHash:
+          type: string
+    create_event_post:
+      type: object
+      properties:
+        text:
+          type: string
+        photoId:
+          type: string
+        photoBlurHash:
+          type: string
+    create_organization_post:
+      type: object
+      properties:
+        text:
+          type: string
+        photoId:
+          type: string
+        photoBlurHash:
+          type: string
+    create_post_comment:
+      type: object
+      properties:
+        text:
+          type: string
+        photoId:
+          type: string
+        photoBlurHash:
+          type: string
+    create_ticket_tier_for_event:
+      type: object
+      properties:
+        label:
+          type: string
+        description:
+          type: string
+        ticket_limit:
+          type: number
+        expires:
+          type: string
+        currency_id:
+          type: number
+        price:
+          type: number
+    delete_ticket_tier_for_event:
+      type: object
+      properties:
+        label:
+          type: string
+        description:
+          type: string
+        ticket_limit:
+          type: number
+        expires:
+          type: string
+        currency_id:
+          type: number
+        price:
+          type: number
+    invite_event_cohost:
+      type: object
+      properties:
+        userId:
+          type: string
+    respond_to_cohost_invite:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+    remove_event_cohost:
+      type: object
+      properties:
+        userId:
+          type: string
+    rsvp:
+      type: object
+      properties:
+        status:
+          type: string
+    respond_to_rsvp_request:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+  requestBodies:
+    create_city_post:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_city_post'
+      description: ''
+      required: true
+    create_event_post:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_event_post'
+      description: ''
+      required: true
+    create_organization_post:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_organization_post'
+      description: ''
+      required: true
+    create_post_comment:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_post_comment'
+      description: ''
+      required: true
+    create_ticket_tier_for_event:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_ticket_tier_for_event'
+      description: ''
+      required: true
+    delete_ticket_tier_for_event:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/delete_ticket_tier_for_event'
+      description: ''
+      required: true
+    invite_event_cohost:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/invite_event_cohost'
+      description: ''
+      required: true
+    respond_to_cohost_invite:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/respond_to_cohost_invite'
+      description: ''
+      required: true
+    remove_event_cohost:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/remove_event_cohost'
+      description: ''
+      required: true
+    rsvp:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/rsvp'
+      description: ''
+      required: true
+    respond_to_rsvp_request:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/respond_to_rsvp_request'
+      description: ''
+      required: true
+  securitySchemes:
+    create_city_post:
+      type: http
+      scheme: bearer
+    create_event_post:
+      type: http
+      scheme: bearer
+    create_organization_post:
+      type: http
+      scheme: bearer
+    create_post_comment:
+      type: http
+      scheme: bearer
+    delete_post:
+      type: http
+      scheme: bearer
+    get_post_comments:
+      type: http
+      scheme: bearer
+    get_post:
+      type: http
+      scheme: bearer
+    get_posts_for_city:
+      type: http
+      scheme: bearer
+    get_posts_for_event:
+      type: http
+      scheme: bearer
+    get_posts_for_user:
+      type: http
+      scheme: bearer
+    get_posts_for_organization:
+      type: http
+      scheme: bearer
+    like_post:
+      type: http
+      scheme: bearer
+    unlike_post:
+      type: http
+      scheme: bearer
+    create_ticket_tier_for_event:
+      type: http
+      scheme: bearer
+    delete_ticket_tier_for_event:
+      type: http
+      scheme: bearer
+    invite_event_cohost:
+      type: http
+      scheme: bearer
+    respond_to_cohost_invite:
+      type: http
+      scheme: bearer
+    remove_event_cohost:
+      type: http
+      scheme: bearer
+    rsvp:
+      type: http
+      scheme: bearer
+    get_rsvp_requests:
+      type: http
+      scheme: bearer
+    respond_to_rsvp_request:
+      type: http
+      scheme: bearer
+    get_payment_link:
+      type: http
+      scheme: bearer
+    create_event:
+      type: http
+      scheme: bearer
+    update_event:
+      type: http
+      scheme: bearer
+    delete_event:
+      type: http
+      scheme: bearer

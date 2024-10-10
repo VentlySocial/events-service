@@ -1,0 +1,19 @@
+meta {
+  name: Get post
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}posts/:uuid
+  body: none
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}

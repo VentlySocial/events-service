@@ -1,0 +1,19 @@
+meta {
+  name: Get RSVP requests
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{BASE_URL}}events/:uuid/requests
+  body: none
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}

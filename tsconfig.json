@@ -3,9 +3,9 @@
     "target": "ES6",
     "module": "commonjs",
     "outDir": "./dist",
-    "rootDir": "./api",
+    "rootDir": "src",
     "strict": true,
     "esModuleInterop": true
   },
-  "include": ["api/**/*", "api/__tests__/**/*"]
+  "include": ["src/**/*", "src/__tests__/**/*"]
 }

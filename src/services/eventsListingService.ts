@@ -1,0 +1,143 @@
+import { Op, QueryTypes } from 'sequelize';
+import { Event, EventVisibility } from '../models/event';
+import { EventCohost } from '../models/eventCohost';
+import { RSVP } from '../models/rsvp';
+import userService from './userService';
+import sequelize from '../config/db';
+
+export class EventsListingService {
+
+    async getPublicEvents(limit: number, offset: number, past: boolean, keyword?: string, categoryId?: number, cityId?: number) {
+        try {
+            const events = await Event.findAll({
+                where: {
+                    visibility: EventVisibility.PUBLIC,
+                    ...(past ? { end: { [Op.lte]: new Date() } } : { end: { [Op.gte]: new Date() } }),
+                    ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}),
+                    ...(categoryId ? { categoryId: categoryId } : {}),
+                    ...(cityId ? { cityId: cityId } : {})
+                },
+                limit: limit,
+                offset: offset,
+                order: [['start', 'DESC']]
+            });
+            return events;
+        } catch (error: any) {
+            throw new Error(`Error fetching public events: ${error.message}`);
+        }
+    }
+
+    async getEventsUserRSVPedTo(userId: string, limit: number, offset: number, past: boolean, keyword?: string, categoryId?: number, cityId?: number) {
+        try {
+
+            let query = "SELECT events.id FROM rsvps INNER JOIN events ON rsvps.eventId = events.id WHERE "
+
+            query += `rsvps.userId = :userId AND `
+
+            if (past) {
+                query += `events.end <= CURDATE() AND `
+            } else {
+                query += `events.end >= CURDATE() AND `
+            }
+
+            if (keyword) {
+                query += `events.name LIKE :keyword AND `
+            }
+
+            if (categoryId) {
+                query += `events.categoryId = :categoryId AND `
+            }
+
+            if (cityId) {
+                query += `events.cityId = :cityId`
+            }
+
+            if (query.endsWith(' AND ')) {
+                query = query.slice(0, -5);
+            }
+
+            query += " ORDER BY start DESC LIMIT :limit OFFSET :offset"
+            
+            const events = await sequelize.query(query, {
+                replacements: { limit, offset, userId, 
+                    ... (keyword ? { keyword: keyword } : {}),
+                    ... (categoryId ? { categoryId: categoryId } : {}),
+                    ... (cityId ? { cityId: cityId } : {})
+                },
+                type: QueryTypes.SELECT,
+                model: Event,
+                mapToModel: true
+            });
+            
+            return events;
+        } catch (error: any) {
+            throw new Error(`Error fetching RSVP'd events: ${error.message}`);
+        }
+    }
+
+    async getEventsUserIsCoHostOrOrganizerOf(userId: string, limit: number, offset: number, past: boolean) {
+        try {
+
+            const eventIdsCohostUser = await EventCohost.findAll({
+                attributes: ['eventId'],
+                where: {
+                    userId: userId
+                }
+            });
+
+            const userOrganizationIds = await userService.getUserOrganizationIds(userId);
+
+            let eventIdsCohostOrganization: any[] = []
+
+            if (userOrganizationIds.length > 0) {
+
+                eventIdsCohostOrganization = await EventCohost.findAll({
+                    attributes: ['eventId'],
+                    where: {
+                        organizationId: userOrganizationIds
+                    }
+                });
+            }
+
+            const eventIdsCreatedByUser = await Event.findAll({
+                attributes: ['id'],
+                where: {
+                    [Op.or]: [
+                        { userId: userId },
+                        { organizationId: userOrganizationIds }
+                    ]
+
+                }
+            });
+
+            const allEventIds = [
+                ...eventIdsCohostUser.map(e => e.eventId),
+                ...eventIdsCohostOrganization.map(e => e.eventId),
+                ...eventIdsCreatedByUser.map(e => e.id)
+            ];
+
+            const uniqueSortedEventIds = [...new Set(allEventIds)].sort((a, b) => a - b);
+
+            const events = await Event.findAll({
+                where: {
+                    id: uniqueSortedEventIds,
+                    ...(past ? { end: { [Op.lte]: new Date() } } : { end: { [Op.gte]: new Date() } }) 
+                },
+                limit: limit,
+                offset: offset,
+                order: [['start', 'DESC']]
+            });
+
+
+            return events;
+
+        } catch (error: any) {
+            console.log(error);
+            throw new Error(`Error fetching events user is cohost or organizer of: ${error.message}`);
+        }
+    }
+
+}
+
+
+export const eventsListingService = new EventsListingService();
