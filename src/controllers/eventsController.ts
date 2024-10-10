@@ -17,10 +17,30 @@ export const createEvent = async (req: AuthenticatedRequest, res: Response, next
     }
 };
 
-export const updateEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+export const getEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const { uuid } = req.params;
     try {
-        const event = await eventService.updateEvent((await eventService.getEventIdByUuid(uuid))!, req.body);
+        const eventId = await eventService.getEventIdByUuid(uuid);
+        if (!eventId) {
+            res.status(404).json({ message: 'Event not found' });
+        }
+        const event = await eventService.getEvent(eventId);
+        if (!event) {
+            res.status(404).json({ message: 'Event not found' });
+        }
+        res.status(200).json(await translateEvent(event!, req.user?.uuid));
+    } catch (error: any) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+export const updateEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    
+    try {
+        const { uuid } = req.params;
+        const newEvent = req.body as NewEvent;
+
+        const event = await eventService.updateEvent((await eventService.getEventIdByUuid(uuid))!, newEvent);
         res.status(200).json(await translateEvent(event, req.user?.uuid));
     } catch (error: any) {
         res.status(400).json({ message: error.message });

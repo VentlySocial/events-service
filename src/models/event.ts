@@ -126,6 +126,10 @@ Event.init({
   rsvpType: {
     type: DataTypes.INTEGER,
     allowNull: false,
+  },
+  cityId: {
+    type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: false,
   }
 }, {
   sequelize,

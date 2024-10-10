@@ -11,7 +11,11 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
     const eventUuid = req.params.uuid;
     const userUuid = req.user!.uuid;
     const { status, stripeTransactionId, ticketTierId } = req.body;
-    const ttId = await ticketTierService.getTicketTierIdByUuid(ticketTierId)
+
+    var ttId;
+    if (ticketTierId) {
+        ttId = await ticketTierService.getTicketTierIdByUuid(ticketTierId)
+    }
 
     try {
         const eventId = await eventService.getEventIdByUuid(eventUuid);

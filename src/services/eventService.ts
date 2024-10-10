@@ -8,6 +8,7 @@ import NewEvent from '../models/newEvent';
 import { EventCohost } from '../models/eventCohost';
 import { v4 as uuidv4 } from 'uuid';
 import userService from './userService';
+import { citiesService } from './citiesService';
 
 export class EventService {
 
@@ -49,9 +50,15 @@ export class EventService {
 
     async createEvent(eventData: NewEvent, userId: string) : Promise<Event> {
         try {
+
+            const city = await citiesService.getCityByUuid(eventData.cityId);
+            if (!city) {
+                throw new Error('City not found');
+            }
+
             const newEvent = await Event.create({
                 categoryId: eventData.categoryId,
-                cityId: eventData.cityId,
+                cityId: city.id,
                 visibility: eventData.visibility,
                 language: eventData.language,
                 location: eventData.location,
@@ -111,14 +118,25 @@ export class EventService {
         }
     }
 
-    async updateEvent(id: number, eventData: any) {
+    async updateEvent(id: number, eventData: NewEvent) {
         try {
             const event = await Event.findByPk(id);
             if (!event) {
                 throw new Error('Event not found');
             }
             console.log(eventData);
-            await event.update(eventData);
+            await event.update({categoryId: eventData.categoryId,
+                visibility: eventData.visibility,
+                language: eventData.language,
+                location: eventData.location,
+                location_label: eventData.location_label,
+                name: eventData.name,
+                description: eventData.description,
+                start: eventData.start,
+                end: eventData.end,
+                rsvpType: eventData.rsvpType,
+                photoId: eventData.photoId,
+                photoBlurhash: eventData.photoBlurhash});
             return event;
         } catch (error: any) {
             throw new Error(error.message);

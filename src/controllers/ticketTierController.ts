@@ -24,10 +24,21 @@ export const getTicketTiers = async (req: AuthenticatedRequest, res: Response, n
 };
 
 export const deleteTicketTier = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { id } = req.params;
+    const { uuid } = req.params;
     try {
-        const result = await ticketTierService.deleteTicketTier(parseInt(id));
+        const ticketTierId = await ticketTierService.getTicketTierIdByUuid(uuid);
+        const result = await ticketTierService.deleteTicketTier(ticketTierId);
         res.status(200).json({ message: 'Price deleted successfully', result });
+    } catch (error: any) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+export const updateTicketTier = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    const { uuid } = req.params;
+    try {
+        const result = await ticketTierService.updateTicketTier(parseInt(uuid), req.body);
+        res.status(200).json({ message: 'Price updated successfully', result });
     } catch (error: any) {
         res.status(400).json({ message: error.message });
     }
