@@ -24,7 +24,7 @@ Category.init({
     }
   },
   emoji: {
-    type: new DataTypes.STRING(8),
+    type: new DataTypes.STRING(30),
     allowNull: false,
     validate: {
       notEmpty: true,
