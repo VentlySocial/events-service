@@ -23,11 +23,11 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
 
         const limit = queryString.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
         const offset = queryString.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
-        const attending = queryString.getAs<boolean>('attending', QueryValueType.BOOLEAN);
-        const hosting = queryString.getAs<boolean>('hosting', QueryValueType.BOOLEAN);
+        const attending = queryString.getAsWithDefault<boolean>('attending', QueryValueType.BOOLEAN, false);
+        const hosting = queryString.getAsWithDefault<boolean>('hosting', QueryValueType.BOOLEAN, false);
         const categoryId = queryString.getAsOrUndefined<number>('categoryId', QueryValueType.NUMBER);
         const keyword = queryString.getAsOrUndefined<string>('keyword', QueryValueType.STRING);
-        const past = queryString.getAs<boolean>('past', QueryValueType.BOOLEAN);
+        const past = queryString.getAsWithDefault<boolean>('past', QueryValueType.BOOLEAN, false);
         const latitude = queryString.getAsOrUndefined<number>('latitude', QueryValueType.NUMBER);
         const longitude = queryString.getAsOrUndefined<number>('longitude', QueryValueType.NUMBER);
         const radius = queryString.getAsOrUndefined<number>('radius', QueryValueType.NUMBER);
@@ -51,7 +51,7 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
             throw new Error('Keyword must be at least 3 characters long');
         }
         if (hosting || attending) {
-            if (!latitude || !longitude || !radius) {
+            if (latitude || longitude || radius) {
                 throw new Error('Latitude, longitude, and radius are not permitted when filtering by attending or hosting');
             }
         }
