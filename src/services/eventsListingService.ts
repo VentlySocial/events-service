@@ -18,7 +18,7 @@ export class EventsListingService {
                     ...(cityId ? { cityId: cityId } : {}),
                     ...(latitude && longitude && radius ? 
                         { location: sequelize.where(
-                            sequelize.fn('ST_Distance', sequelize.col('location'), sequelize.fn('ST_GeomFromText', `POINT(${longitude} ${latitude})`, 4326)),
+                            sequelize.fn('ST_Distance', sequelize.col('location'), sequelize.fn('ST_GeomFromText', `POINT(${latitude} ${longitude})`, 4326)),
                             { [Op.lt]: radius }
                         ) }
                     : {})
