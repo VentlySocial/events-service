@@ -32,7 +32,7 @@ export class RsvpService {
     }
   }
 
-  async getRsvps(eventId: string) {
+  async getRsvps(eventId: number) {
     try {
       const rsvps = await RSVP.findAll({
         where: { eventId },

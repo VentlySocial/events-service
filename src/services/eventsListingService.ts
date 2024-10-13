@@ -7,7 +7,7 @@ import sequelize from '../config/db';
 
 export class EventsListingService {
 
-    async getPublicEvents(limit: number, offset: number, past: boolean, keyword?: string, categoryId?: number, cityId?: number) {
+    async getPublicEvents(limit: number, offset: number, past: boolean, keyword?: string, categoryId?: number, cityId?: number, latitude?: number, longitude?: number, radius?: number) {
         try {
             const events = await Event.findAll({
                 where: {
@@ -15,7 +15,13 @@ export class EventsListingService {
                     ...(past ? { end: { [Op.lte]: new Date() } } : { end: { [Op.gte]: new Date() } }),
                     ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}),
                     ...(categoryId ? { categoryId: categoryId } : {}),
-                    ...(cityId ? { cityId: cityId } : {})
+                    ...(cityId ? { cityId: cityId } : {}),
+                    ...(latitude && longitude && radius ? 
+                        { [Op.and]: [
+                            sequelize.fn('ST_Distance', sequelize.col('location'), sequelize.fn('ST_GeomFromText', sequelize.literal(`'POINT(${longitude} ${latitude})'`), 4326)),
+                            { [Op.lt]: radius }
+                        ] }
+                    : {})
                 },
                 limit: limit,
                 offset: offset,

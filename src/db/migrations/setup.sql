@@ -32,8 +32,6 @@ VALUES (
   NOW()
 );
 			
-
-
 INSERT INTO `events-service`.`categories` (`label`, `emoji`)
 VALUES ('concert', ':ticket:'),
 ('entertainment', ':black_joker:'),
