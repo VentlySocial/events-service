@@ -49,9 +49,9 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
 };
 
 export const getRsvpsByEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { eventId } = req.params;
+    const eventId  = req.params.uuid;
     try {
-        const rsvps = await rsvpService.getRsvps(eventId);
+        const rsvps = await rsvpService.getRsvps(await eventService.getEventIdByUuid(eventId));
         res.status(200).json(rsvps);
     } catch (error: any) {
         res.status(400).json({ message: error.message });
