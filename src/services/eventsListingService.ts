@@ -17,10 +17,10 @@ export class EventsListingService {
                     ...(categoryId ? { categoryId: categoryId } : {}),
                     ...(cityId ? { cityId: cityId } : {}),
                     ...(latitude && longitude && radius ? 
-                        { [Op.and]: [
-                            sequelize.fn('ST_Distance', sequelize.col('location'), sequelize.fn('ST_GeomFromText', sequelize.literal(`'POINT(${longitude} ${latitude})'`), 4326)),
+                        { location: sequelize.where(
+                            sequelize.fn('ST_Distance', sequelize.col('location'), sequelize.fn('ST_GeomFromText', `POINT(${longitude} ${latitude})`, 4326)),
                             { [Op.lt]: radius }
-                        ] }
+                        ) }
                     : {})
                 },
                 limit: limit,
