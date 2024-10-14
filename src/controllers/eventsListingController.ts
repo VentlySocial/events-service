@@ -31,6 +31,7 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
         const latitude = queryString.getAsOrUndefined<number>('latitude', QueryValueType.NUMBER);
         const longitude = queryString.getAsOrUndefined<number>('longitude', QueryValueType.NUMBER);
         const radius = queryString.getAsOrUndefined<number>('radius', QueryValueType.NUMBER);
+        const userIdParam =  queryString.getAsOrUndefined<string>('userId', QueryValueType.STRING);
 
         if (latitude && (!longitude || !radius)) {
             throw new Error('Longitude and radius are required when latitude is provided');
@@ -57,7 +58,7 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
         }
     
         let events: Event[] 
-        const userId = req.user?.uuid;
+        const userId = userIdParam ? userIdParam : req.user?.uuid;
 
         if (hosting) {
             events = await eventsListingService.getEventsUserIsCoHostOrOrganizerOf(userId!, limit, offset, past);
