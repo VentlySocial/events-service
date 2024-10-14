@@ -1,7 +1,8 @@
 import { DataTypes, Model, Sequelize } from "sequelize";
 import sequelize from "../config/db";
-
-
+import userService from "../services/userService";
+import { transformToSimpleUser } from "./user";
+import { organizationService } from "../services/organizationService";
 export class EventCohost extends Model {
     public id!: number;
     public eventId!: number;
@@ -35,5 +36,31 @@ EventCohost.init({
     tableName: 'event_cohosts',
     timestamps: true
 });
+
+export async function transformCohost(cohost: EventCohost) {
+    
+    if (cohost.userId) {
+        const user = await userService.getUser(cohost.userId)
+        return {
+            isUser: true,
+            isOrganization: false,
+            ...transformToSimpleUser(user)
+        }
+    }
+
+    if (cohost.organizationId) {
+        const organization = await organizationService.getOrganization(cohost.organizationId);
+        return {
+            isUser: false,
+            isOrganization: true,
+            ...organization
+        }
+    }
+
+    return {
+        isUser: false,
+        isOrganization: false
+    }
+}
 
 export default EventCohost;
