@@ -12,7 +12,7 @@ export class OrganizationService {
         this.orgCache = new LRUCache<string, Organization>({ max: 10000, ttl: 1000 * 60 * 1 });
     }
 
-    async getOrganization(uuid: string): Promise<Organization> {
+    async getOrganization(uuid: string): Promise<Organization | null> {
         const cachedOrg = this.orgCache.get(uuid);
         if (cachedOrg) {
             return cachedOrg;
@@ -24,7 +24,7 @@ export class OrganizationService {
             }
         });
         if (!response || !response.data) {
-            return [];
+            return null;
         }
 
         if (response.data.organization) {
