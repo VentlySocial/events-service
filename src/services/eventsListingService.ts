@@ -94,10 +94,8 @@ export class EventsListingService {
             const eventIdsCohostUser = await EventCohost.findAll({
                 attributes: ['eventId'],
                 where: {
-                    [Op.or]: [
-                        { userId: userId },
-                        { organizationId: organizationId }
-                    ]
+                    ...(userId ? { userId: userId } : {}),
+                    ...(organizationId ? { organizationId: organizationId } : {})
                 }
             });
 
