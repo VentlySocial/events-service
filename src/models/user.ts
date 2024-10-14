@@ -11,4 +11,13 @@ export class User {
   public isActive!: boolean
 }
 
+export function transformToSimpleUser(user: User) {
+    return {
+        uuid: user.uuid,
+        name: user.firstName + " " + user.lastName,
+        profilePicture: user.profilePhotoId,
+        profilePictureBlurhash: user.profilePhotoBlurhash,
+    }
+}
+
 export default User

@@ -5,6 +5,8 @@ import { rsvpService } from '../services/rsvpService';
 import sequelize from '../config/db';
 import { ShortUrlEncoder } from '../utils/shortUrls';
 import { Point } from './point';
+import { EventCohost } from './eventCohost';
+import { eventCohostService } from '../services/eventCohostService';
 
 export enum EventVisibility {
   PUBLIC = 0,
@@ -163,7 +165,8 @@ export async function translateEvent(event: Event, userId?: string) {
       language: event.language,
       categoryId: event.categoryId,
       rsvp: await rsvpService.getRsvpCount(event.id),
-      hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId)
+      hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId),
+      hosts: await eventCohostService.getEventHosts(event.id)
     };
 
   } else {

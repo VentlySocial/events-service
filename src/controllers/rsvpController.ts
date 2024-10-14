@@ -6,7 +6,8 @@ import { eventService } from '../services/eventService';
 import { RSVPStatus } from '../models/rsvp';
 import { RSVPType } from '../models/event';
 import { ticketTierService } from '../services/ticketTierService';
-
+import userService from '../services/userService';
+import { transformToSimpleUser } from '../models/user';
 export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const eventUuid = req.params.uuid;
     const userUuid = req.user!.uuid;
@@ -52,7 +53,11 @@ export const getRsvpsByEvent = async (req: AuthenticatedRequest, res: Response, 
     const eventId  = req.params.uuid;
     try {
         const rsvps = await rsvpService.getRsvps(await eventService.getEventIdByUuid(eventId));
-        res.status(200).json(rsvps);
+        const response = await Promise.all(rsvps.map(async (rsvp) => {
+            const user = await userService.getUser(rsvp.userId);
+            return transformToSimpleUser(user);
+        }));
+        res.status(200).json(response);
     } catch (error: any) {
         res.status(400).json({ message: error.message });
     }
