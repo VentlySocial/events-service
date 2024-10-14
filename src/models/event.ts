@@ -147,6 +147,15 @@ Event.init({
 });
 
 export async function translateEvent(event: Event, userId?: string) {
+
+
+  const rsvpCount = await rsvpService.getRsvpCount(event.id);
+  var rsvpPhotos: {photoId: string | undefined, photoBlurhash: string | undefined}[] = [];
+  if (rsvpCount > 0) {
+    rsvpPhotos = await rsvpService.getRandomUserRsvpPhotos(event.id);
+  }
+
+
   if (userId) {
     return {
       id: event.uuid,
@@ -165,11 +174,12 @@ export async function translateEvent(event: Event, userId?: string) {
       visibility: event.visibility,
       language: event.language,
       categoryId: event.categoryId,
-      rsvp: await rsvpService.getRsvpCount(event.id),
+      rsvp: rsvpCount,
       hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId),
       hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
         return transformCohost(cohost)
-      }))
+      })),
+      rsvpPhotos: rsvpPhotos
     };
 
   } else {
@@ -192,10 +202,11 @@ export async function translateEvent(event: Event, userId?: string) {
       language: event.language,
       categoryId: event.categoryId,
       hasUserRsvpd: false,
-      rsvp: await rsvpService.getRsvpCount(event.id),
+      rsvp: rsvpCount,
       hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
         return transformCohost(cohost)
-      }))
+      })),
+      rsvpPhotos: rsvpPhotos
     };
   }
 }

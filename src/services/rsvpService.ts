@@ -3,6 +3,7 @@ import sequelize from '../config/db';
 import { RSVP, RSVPStatus } from '../models/rsvp';
 import { rsvpRequestService } from './rsvpRequestService';
 import e from 'express';
+import userService from './userService';
 
 
 export class RsvpService {
@@ -70,6 +71,21 @@ export class RsvpService {
       return !!rsvp; // Returns true if rsvp exists, false otherwise
     } catch (error: any) {
       throw new Error(`Failed to check if user has RSVP'd: ${error.message}`);
+    }
+  }
+
+  async getRandomUserRsvpPhotos(eventId: number) {
+    try {
+      const rsvps = await RSVP.findAll({ attributes: ['userId'], where: { eventId }, limit: 3 });
+      return await Promise.all(rsvps.map(async (rsvp) => {
+        const user = await userService.getUser(rsvp.userId);
+        return {
+          photoId: user.profilePhotoId,
+          photoBlurhash: user.profilePhotoBlurhash
+        }
+      }));
+    } catch (error: any) {
+      throw new Error(`Failed to retrieve random user RSVP photos: ${error.message}`);
     }
   }
 }
