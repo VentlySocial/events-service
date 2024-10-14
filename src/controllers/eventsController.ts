@@ -13,6 +13,7 @@ export const createEvent = async (req: AuthenticatedRequest, res: Response, next
 
         res.status(201).json(await translateEvent(createdEvent, userUuid));
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -30,6 +31,7 @@ export const getEvent = async (req: AuthenticatedRequest, res: Response, next: N
         }
         res.status(200).json(await translateEvent(event!, req.user?.uuid));
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -43,6 +45,7 @@ export const updateEvent = async (req: AuthenticatedRequest, res: Response, next
         const event = await eventService.updateEvent((await eventService.getEventIdByUuid(uuid))!, newEvent);
         res.status(200).json(await translateEvent(event, req.user?.uuid));
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -53,6 +56,7 @@ export const deleteEvent = async (req: AuthenticatedRequest, res: Response, next
         await eventService.deleteEvent((await eventService.getEventIdByUuid(uuid))!);
         res.status(204).send();
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };

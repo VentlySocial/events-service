@@ -41,6 +41,7 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
             res.status(201).json(newRsvpRequest);
         }
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -55,6 +56,7 @@ export const getRsvpsByEvent = async (req: AuthenticatedRequest, res: Response, 
         }));
         res.status(200).json(response);
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };  

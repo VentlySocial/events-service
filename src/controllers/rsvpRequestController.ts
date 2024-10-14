@@ -12,6 +12,7 @@ export const getRsvpRequestsByEvent = async (req: AuthenticatedRequest, res: Res
             userId: rsvpRequest.userId
         })));
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -28,6 +29,7 @@ export const respondToRsvpRequest = async (req: AuthenticatedRequest, res: Respo
         await rsvpRequestService.respondToRsvpRequest(eventId, userId, status === 'accepted');
         res.status(200).json({ message: 'RSVP Request responded to successfully' });
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };

@@ -6,7 +6,7 @@ import { createTicketTier, getTicketTiers, deleteTicketTier, updateTicketTier } 
 import { removeCohost, getCohostsByEvent, createInvite, respondToCohostInvite } from '../controllers/eventCohostController';
 import { rsvp, getRsvpsByEvent } from '../controllers/rsvpController';
 import { getRsvpRequestsByEvent, respondToRsvpRequest } from '../controllers/rsvpRequestController';
-import { getEvents } from '../controllers/eventsListingController';
+import { getEvents, getPublicEventsForOrganization, getPublicEventsForUser } from '../controllers/eventsListingController';
 
 import express from 'express';
 import { checkCohostPermission } from '../middlewares/checkEventPermissions';
@@ -46,6 +46,9 @@ export default function (app: Express) {
 
     // Invitations Routes
     app.post('/events/:uuid/invites', authenticate, checkCohostPermission, createInvitation);
+
+    app.get('/users/:uuid/events', optionalAuthenticate, getPublicEventsForUser);
+    app.get('/organizations/:uuid/events', optionalAuthenticate, getPublicEventsForOrganization);
 
     // Payments Routes
     //outer.get('/events/:uuid/payments', authenticate, getPaymentLink);
