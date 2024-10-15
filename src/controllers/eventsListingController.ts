@@ -73,11 +73,8 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
             events = await eventsListingService.getPublicEvents(limit, offset, past, keyword, categoryId, cityId, latitude, longitude, radius);
         }
 
-        const eventMap = await Promise.all(events.map(async (event) => {
-            return await eventService.getEvent(event.id)
-        }));
-        if(eventMap && eventMap.length > 0) {
-            const filteredEvents = eventMap.filter((event): event is Event => event !== null);
+        if(events && events.length > 0) {
+            const filteredEvents = events.filter((event): event is Event => event !== null);
             res.status(200).json(await translateEvents(filteredEvents, req.user?.uuid));
         } else {
             res.status(200).json([]);
