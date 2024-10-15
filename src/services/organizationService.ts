@@ -29,8 +29,8 @@ export class OrganizationService {
             return null;
         }
 
-        if (response.data.organization) {
-            const organization = response.data.organization;
+        if (response.data) {
+            const organization = response.data;
             this.orgCache.set(uuid, organization);
             return organization;
         }
