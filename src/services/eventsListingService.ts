@@ -1,7 +1,6 @@
 import { Op, QueryTypes } from 'sequelize';
 import { Event, EventVisibility } from '../models/event';
 import { EventCohost } from '../models/eventCohost';
-import { RSVP } from '../models/rsvp';
 import userService from './userService';
 import sequelize from '../config/db';
 
@@ -31,6 +30,7 @@ export class EventsListingService {
             });
             return events;
         } catch (error: any) {
+            console.log(error);
             throw new Error(`Error fetching public events: ${error.message}`);
         }
     }
@@ -77,9 +77,22 @@ export class EventsListingService {
                 model: Event,
                 mapToModel: true
             });
+        
+            const eventIds: number[] = []
 
-            return events;
+            events.map((event) => {
+                eventIds.push(event.id);
+            });
+
+            const result = await Event.findAll({
+                where: {
+                    id: eventIds
+                }
+            });
+
+            return result;
         } catch (error: any) {
+            console.log(error);
             throw new Error(`Error fetching RSVP'd events: ${error.message}`);
         }
     }

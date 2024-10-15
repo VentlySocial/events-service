@@ -1,6 +1,6 @@
 import { Model, DataTypes, Sequelize } from 'sequelize';
 import { Category } from './category';
-import { TicketTier } from './ticketTiers';
+import { TicketTier, transformTicketTier } from './ticketTiers';
 import { rsvpService } from '../services/rsvpService';
 import sequelize from '../config/db';
 import { ShortUrlEncoder } from '../utils/shortUrls';
@@ -8,6 +8,7 @@ import { Point } from './point';
 import { EventCohost } from './eventCohost';
 import eventCohostService from '../services/eventCohostService';
 import { transformCohost } from './eventCohost';
+import { ticketTierService } from '../services/ticketTierService';
 
 export enum EventVisibility {
   PUBLIC = 0,
@@ -179,7 +180,10 @@ export async function translateEvent(event: Event, userId?: string) {
       hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
         return transformCohost(cohost)
       })),
-      rsvpPhotos: rsvpPhotos
+      rsvpPhotos: rsvpPhotos,
+      ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
+        return await transformTicketTier(ticketTier)
+      }))
     };
 
   } else {
@@ -206,7 +210,10 @@ export async function translateEvent(event: Event, userId?: string) {
       hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
         return transformCohost(cohost)
       })),
-      rsvpPhotos: rsvpPhotos
+      rsvpPhotos: rsvpPhotos,
+      ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
+        return await transformTicketTier(ticketTier)
+      }))
     };
   }
 }
