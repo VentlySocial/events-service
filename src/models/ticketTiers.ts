@@ -68,6 +68,9 @@ TicketTier.init({
 export async function transformTicketTier(ticketTier: TicketTier) {
   return {
     id: ticketTier.uuid,
+    price: ticketTier.price,
+    label: ticketTier.label,
+    description: ticketTier.description,
     ticketLimit: ticketTier.ticketLimit,
     expires: ticketTier.expires,
     currencyId: ticketTier.currencyId,
