@@ -27,7 +27,7 @@ class UserService {
         if (!response || !response.data) {
             return [];
         }
-        const organizationIds = response.data.organizations.map((organization: any) => organization.uuid);
+        const organizationIds = response.data.map((organization: any) => organization.uuid);
         this.organizationsForUserCache.set(uuid, organizationIds);
         return organizationIds;
     }
@@ -44,7 +44,7 @@ class UserService {
                     Authorization: `Bearer ` + systemAuthToken
                 }
             });
-            const user: User = response.data.user;
+            const user: User = response.data;
             this.userCache.set(uuid, user);
             return user;
         } catch (error) {
