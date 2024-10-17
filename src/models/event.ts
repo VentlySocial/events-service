@@ -159,7 +159,7 @@ export async function translateEvent(event: Event, userId?: string) {
 
 
   if (userId) {
-    return {
+    const evt = {
       id: event.uuid,
       shortUrl: event.shortUrl,
       userId: event.userId,
@@ -177,7 +177,7 @@ export async function translateEvent(event: Event, userId?: string) {
       language: event.language,
       categoryId: event.categoryId,
       categoryName: (await categoryService.getAllCategories()).find((category) => category.id === event.categoryId)?.label ?? "Unknown",
-      rsvp: rsvpCount,
+      lowestPrice: "",
       hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId),
       hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
         return transformCohost(cohost)
@@ -188,9 +188,23 @@ export async function translateEvent(event: Event, userId?: string) {
       }))
     };
 
+    var lowest = -1;
+
+    for (const ticketTier of evt.ticketTiers) {
+      if (ticketTier && ticketTier.price) {
+        if (lowest === -1 || ticketTier.price < lowest) {
+          lowest = ticketTier.price;
+        }
+      }
+    }
+
+    evt.lowestPrice = lowest > 0? `$${lowest.toFixed(2)}` : "Free";
+
+    return evt;
+
   } else {
 
-    return {
+    const evt = {
       id: event.uuid,
       shortUrl: event.shortUrl,
       userId: event.userId,
@@ -208,6 +222,7 @@ export async function translateEvent(event: Event, userId?: string) {
       language: event.language,
       categoryId: event.categoryId,
       categoryName: (await categoryService.getAllCategories()).find((category) => category.id === event.categoryId)?.label ?? "Unknown",
+      lowestPrice: "",
       hasUserRsvpd: false,
       rsvp: rsvpCount,
       hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
@@ -218,6 +233,20 @@ export async function translateEvent(event: Event, userId?: string) {
         return await transformTicketTier(ticketTier)
       }))
     };
+
+    var lowest = -1;
+
+    for (const ticketTier of evt.ticketTiers) {
+      if (ticketTier && ticketTier.price) {
+        if (lowest === -1 || ticketTier.price < lowest) {
+          lowest = ticketTier.price;
+        }
+      }
+    }
+
+    evt.lowestPrice = lowest > 0? `$${lowest.toFixed(2)}` : "Free";
+
+    return evt;
   }
 }
 
