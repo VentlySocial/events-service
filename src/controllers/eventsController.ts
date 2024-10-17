@@ -3,6 +3,8 @@ import { eventService } from '../services/eventService';
 import { AuthenticatedRequest } from '../middlewares/auth';
 import { Event, translateEvent } from '../models/event';
 import { NewEvent } from '../models/newEvent';
+import { EventCreatedNotification, NotificationQueueEntryTypes, NotificationQueueEntry } from '../models/notificationQueueEntry';
+import { notificationsService } from '../services/notificationsService';
 
 export const createEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
@@ -10,6 +12,23 @@ export const createEvent = async (req: AuthenticatedRequest, res: Response, next
         const createdEvent = await eventService.createEvent(newEvent, req.user!.uuid);
 
         const userUuid = req.user?.uuid;
+
+        const notification: EventCreatedNotification = {
+            eventId: createdEvent.uuid,
+            eventName: createdEvent.name,
+            creatorUserId: createdEvent.userId
+        };
+
+        if (createdEvent.organizationId) {
+            notification.creatorOrganizationId = createdEvent.organizationId;
+        }
+
+        const notificationQueueEntry: NotificationQueueEntry = {
+            type: NotificationQueueEntryTypes.EVENT_CREATED,
+            notification: notification
+        };
+
+        notificationsService.createNotificationQueueEntry(notificationQueueEntry);
 
         res.status(201).json(await translateEvent(createdEvent, userUuid));
     } catch (error: any) {
