@@ -9,6 +9,7 @@ import { EventCohost } from './eventCohost';
 import eventCohostService from '../services/eventCohostService';
 import { transformCohost } from './eventCohost';
 import { ticketTierService } from '../services/ticketTierService';
+import categoryService from '../services/categoryService';
 
 export enum EventVisibility {
   PUBLIC = 0,
@@ -43,7 +44,7 @@ export class Event extends Model {
   public eventInvitationTypeId!: EVENT_INVITATION_TYPE;
   public visibility!: EventVisibility;
   public rsvpType!: RSVPType;
-  public categoryId!: Category;
+  public categoryId!: number;
 }
 
 Event.init({
@@ -175,6 +176,7 @@ export async function translateEvent(event: Event, userId?: string) {
       visibility: event.visibility,
       language: event.language,
       categoryId: event.categoryId,
+      categoryName: (await categoryService.getAllCategories()).find((category) => category.id === event.categoryId)?.label ?? "Unknown",
       rsvp: rsvpCount,
       hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId),
       hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
@@ -205,6 +207,7 @@ export async function translateEvent(event: Event, userId?: string) {
       visibility: event.visibility,
       language: event.language,
       categoryId: event.categoryId,
+      categoryName: (await categoryService.getAllCategories()).find((category) => category.id === event.categoryId)?.label ?? "Unknown",
       hasUserRsvpd: false,
       rsvp: rsvpCount,
       hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
