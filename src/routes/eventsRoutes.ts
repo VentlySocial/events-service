@@ -17,7 +17,7 @@ export default function (app: Express) {
     // Event Routes
     app.get('/events', optionalAuthenticate, getEvents);
     app.post('/events', authenticate, createEvent);
-    app.get('/events/:uuid', getEvent);
+    app.get('/events/:uuid', optionalAuthenticate, getEvent);
     app.post('/events/:uuid', authenticate, checkCohostPermission, updateEvent);
     app.delete('/events/:uuid', authenticate, checkCohostPermission, deleteEvent);
 
@@ -35,7 +35,7 @@ export default function (app: Express) {
 
     // RSVP Routes
     app.put('/events/:uuid/rsvps', authenticate, rsvp);
-    app.get('/events/:uuid/rsvps', getRsvpsByEvent);
+    app.get('/events/:uuid/rsvps', optionalAuthenticate, getRsvpsByEvent);
 
     // RSVP Requests Routes
     app.get('/events/:uuid/requests', authenticate, checkCohostPermission, getRsvpRequestsByEvent);
