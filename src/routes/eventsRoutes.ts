@@ -1,7 +1,7 @@
 import { Express } from 'express';
 import authenticate from '../middlewares/auth';
 import { optionalAuthenticate } from '../middlewares/auth';
-import { createEvent, updateEvent, deleteEvent, getEvent } from '../controllers/eventsController';
+import { createEvent, updateEvent, deleteEvent, getEvent, getEventByShortUrl } from '../controllers/eventsController';
 import { createTicketTier, getTicketTiers, deleteTicketTier, updateTicketTier } from '../controllers/ticketTierController';
 import { removeCohost, getCohostsByEvent, createInvite, respondToCohostInvite } from '../controllers/eventCohostController';
 import { rsvp, getRsvpsByEvent } from '../controllers/rsvpController';
@@ -18,6 +18,7 @@ export default function (app: Express) {
     app.get('/events', optionalAuthenticate, getEvents);
     app.post('/events', authenticate, createEvent);
     app.get('/events/:uuid', optionalAuthenticate, getEvent);
+    app.get('/e/:shorturl', optionalAuthenticate, getEventByShortUrl);
     app.post('/events/:uuid', authenticate, checkCohostPermission, updateEvent);
     app.delete('/events/:uuid', authenticate, checkCohostPermission, deleteEvent);
 
