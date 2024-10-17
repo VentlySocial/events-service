@@ -8,6 +8,8 @@ import { RSVPType } from '../models/event';
 import { ticketTierService } from '../services/ticketTierService';
 import userService from '../services/userService';
 import { transformToSimpleUser } from '../models/user';
+import { notificationsService, VentlyNotificationActionType } from '../services/notificationsService';
+import { NewRsvpRequestNotification, NotificationQueueEntry, NotificationQueueEntryTypes } from '../models/notificationQueueEntry';
 export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const eventUuid = req.params.uuid;
     const userUuid = req.user!.uuid;
@@ -38,6 +40,17 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
             res.status(200).json({ message: 'RSVP successful' });
         } else if (event.rsvpType === RSVPType.REQUEST_TO_JOIN) {
             const newRsvpRequest = await rsvpRequestService.createRsvpRequest(eventId, userUuid);
+
+            const notification: NotificationQueueEntry = {
+                type: NotificationQueueEntryTypes.NEW_RSVP_REQUEST,
+                notification: {
+                    eventId: eventUuid,
+                    userId: userUuid,
+                    name: req.user!.firstName + " " + req.user!.lastName
+                }
+            };
+            notificationsService.createNotificationQueueEntry(notification);
+
             res.status(201).json(newRsvpRequest);
         }
     } catch (error: any) {
