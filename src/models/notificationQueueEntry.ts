@@ -19,6 +19,7 @@ export interface BaseNotification {
 export interface UserRsvpNotification extends BaseNotification {
     userId: string;
     eventId: string;
+    name: string;
 }
 
 export interface EventCreatedNotification extends BaseNotification {
