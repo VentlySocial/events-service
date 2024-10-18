@@ -7,6 +7,23 @@ import { QueryStringParser, QueryValueType } from "../utils/queryStringParser";
 
 const stripe = new Stripe(config.stripeApiKey, { apiVersion: '2024-09-30.acacia', typescript: true });
 
+export async function hasSellerAccount(req: AuthenticatedRequest, res: Response) {
+    try {
+        const userId = req.user?.uuid;
+        if (!userId) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+
+        const account = await getStripeAccountByUserId(userId);
+        
+        return res.json({ hasAccount: !!account });
+    } catch (error) {
+        console.error('Error checking seller account:', error);
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+}
+
+
 export async function getAccountSessionForUser(req: AuthenticatedRequest, res: Response) {
 
     try {
