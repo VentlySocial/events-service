@@ -4,41 +4,89 @@ import Stripe from 'stripe';
 import { Response } from 'express';
 import { createStripeAccount, getStripeAccountByUserId } from '../services/stripeAccountServices';
 
+const stripe = new Stripe(config.stripeApiKey, { apiVersion: '2024-09-30.acacia; embedded_connect_beta=v2;' as any, typescript: true });
+
 export async function getAccountSessionForUser(req: AuthenticatedRequest, res: Response) {
 
     const userId = req.user?.uuid;
+    try {
+        const account = await _getStripeAccount(userId!);
 
-    const stripe = new Stripe(config.stripeApiKey);
-
-    var stripeAccount = await getStripeAccountByUserId(userId!);
-
-    if (!stripeAccount) {
-        const act = await stripe.accounts.create({ 
-            type: 'custom',
-            country: 'US',
-            capabilities: {
-                card_payments: { requested: true },
-                transfers: { requested: true },
-                tax_reporting_us_1099_misc: { requested: true },
+        const accountSession = await stripe.accountSessions.create({
+            account: account,
+            components: {
+                account_onboarding: { enabled: true },
             },
         });
 
-        stripeAccount = await createStripeAccount(userId, undefined, act.id);
+        res.status(200).json({
+            client_secret: accountSession.client_secret,
+        });
+    } catch (error) {
+        console.error(
+            "An error occurred when calling the Stripe API to create an account session",
+            error
+        );
+        res.status(500);
+        res.send({ error: error });
+    }
+}
+
+export async function getAccountForUser(req: AuthenticatedRequest, res: Response) {
+
+    try {
+        const userId = req.user?.uuid;
+        const stripeAccountId = await _getStripeAccount(userId!);
+        res.status(200).json({ account: stripeAccountId });
+    } catch (error) {
+        console.error(
+            "An error occurred when calling the Stripe API to get an account",
+            error
+        );
+        res.status(500);
+        res.send({ error: error });
+    }
+}
+
+async function _getStripeAccount(userId: string) {
+    var stripeAccount = await getStripeAccountByUserId(userId!);
+
+    if (!stripeAccount) {
+
+        try {
+            const account = await stripe.accounts.create({
+                controller: {
+                    stripe_dashboard: {
+                        type: "none",
+                    },
+                    fees: {
+                        payer: "application"
+                    },
+                    losses: {
+                        payments: "application"
+                    },
+                    requirement_collection: "application",
+                },
+                metadata: {
+                    user_id: userId!,
+                },
+                business_type: "individual",
+                capabilities: {
+                    transfers: { requested: true },
+                    card_payments: { requested: true },
+                    tax_reporting_us_1099_k: { requested: true }
+                },
+                country: "US",
+            });
+
+            stripeAccount = await createStripeAccount(userId, undefined, account.id);
+        } catch (error) {
+            console.error(
+                "An error occurred when calling the Stripe API to create an account",
+                error
+            );
+        }
     }
 
-    const accountSession = await stripe.accountSessions.create({
-      account: stripeAccount.stripeAccountId,
-      components: {
-        account_onboarding: {
-          enabled: true,
-          features: {
-            external_account_collection: true,
-          },
-        },
-      },
-    });
-
-    const clientSecret = accountSession.client_secret;
-
-    res.status(200).json({ clientSecret });
+    return stripeAccount!.stripeAccountId!;
 }
