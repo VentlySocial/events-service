@@ -5,6 +5,7 @@ import { Event, translateEvent } from '../models/event';
 import { NewEvent } from '../models/newEvent';
 import { EventCreatedNotification, NotificationQueueEntryTypes, NotificationQueueEntry } from '../models/notificationQueueEntry';
 import { notificationsService } from '../services/notificationsService';
+import { ShortUrlEncoder } from '../utils/shortUrls';
 
 export const createEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
@@ -44,6 +45,21 @@ export const getEvent = async (req: AuthenticatedRequest, res: Response, next: N
         if (!eventId) {
             res.status(404).json({ message: 'Event not found' });
         }
+        const event = await eventService.getEvent(eventId);
+        if (!event) {
+            res.status(404).json({ message: 'Event not found' });
+        }
+        res.status(200).json(await translateEvent(event!, req.user?.uuid));
+    } catch (error: any) {
+        console.error(error);
+        res.status(400).json({ message: error.message });
+    }
+};
+
+export const getEventByShortUrl = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    const { shorturl } = req.params;
+    try {
+        const eventId = ShortUrlEncoder.decode(shorturl);
         const event = await eventService.getEvent(eventId);
         if (!event) {
             res.status(404).json({ message: 'Event not found' });
