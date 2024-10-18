@@ -180,6 +180,7 @@ export async function translateEvent(event: Event, userId?: string) {
       categoryName: (await categoryService.getAllCategories()).find((category) => category.id === event.categoryId)?.label ?? "Unknown",
       lowestPrice: "",
       hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId),
+      rsvp: rsvpCount,
       hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
         return transformCohost(cohost)
       })),
