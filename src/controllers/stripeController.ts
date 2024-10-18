@@ -25,6 +25,8 @@ export async function getAccountSessionForUser(req: AuthenticatedRequest, res: R
             },
         });
 
+        console.log(accountSession);
+
         res.status(200).json({
             client_secret: accountSession.client_secret,
         });
@@ -85,6 +87,8 @@ async function _getStripeAccount(userId: string) {
                 country: "US",
                 type: "custom"
             });
+
+            console.log(account);
 
             stripeAccount = await createStripeAccount(userId, undefined, account.id);
         } catch (error) {
