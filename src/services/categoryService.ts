@@ -18,7 +18,7 @@ export class CategoryService {
             throw new Error('Failed to fetch categories');
         }
     }
-    async getCategory (uuid: string) {
+    public async getCategory (uuid: string) {
         try {
             if (this.categoryUuidCache[uuid]) {
                 return this.categoryUuidCache[uuid];
