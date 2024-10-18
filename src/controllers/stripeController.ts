@@ -3,51 +3,80 @@ import { AuthenticatedRequest } from "../middlewares/auth";
 import Stripe from 'stripe';
 import { Response } from 'express';
 import { createStripeAccount, getStripeAccountByUserId } from '../services/stripeAccountServices';
+import { QueryStringParser, QueryValueType } from "../utils/queryStringParser";
 
 const stripe = new Stripe(config.stripeApiKey, { apiVersion: '2024-09-30.acacia', typescript: true });
 
 export async function getAccountSessionForUser(req: AuthenticatedRequest, res: Response) {
 
-    const userId = req.user?.uuid;
     try {
+        const userId = req.user?.uuid;
+
+        const queryStringParser = new QueryStringParser(req.query);
+        const ui = queryStringParser.getAsWithDefault<string>("ui", QueryValueType.STRING, "onboarding");
+
         const account = await _getStripeAccount(userId!);
+
+        let components: Stripe.AccountSessionCreateParams.Components | undefined = undefined;
+
+        switch (ui) {
+            case "onboarding":
+                components = {
+                    account_onboarding: {
+                        enabled: true,
+                        features: {
+                            external_account_collection: true,
+                            disable_stripe_user_authentication: true
+                        } as any
+                    }
+                }
+                break;
+            case "notification_banner":
+                components = {
+                    notification_banner: {
+                        enabled: true,
+                        features: {
+                            external_account_collection: true,
+                            disable_stripe_user_authentication: true
+                        } as any
+                    }
+                }
+                break;
+            case "payouts":
+                components = {
+                    payouts: {
+                        enabled: true,
+                        features: {
+                            instant_payouts: true,
+                            standard_payouts: true,
+                            edit_payout_schedule: true,
+                            external_account_collection: true,
+                        }
+                    }
+                }
+                break;
+            case "payments":
+                components = {
+                    payments: {
+                        enabled: true,
+                        features: {
+                            refund_management: true,
+                            dispute_management: true,
+                            capture_payments: true,
+                            destination_on_behalf_of_charge_management: true,
+                        }
+                    }
+                }
+                break;
+        }
+
+        if (!components) {
+            throw new Error("Invalid UI query string parameter");
+        }
 
         const accountSession = await stripe.accountSessions.create({
             account: account,
-            components: {
-                account_onboarding: {
-                    enabled: true,
-                    features: {
-                      external_account_collection: true,
-                      disable_stripe_user_authentication: true
-                    } as any,
-                  },
-                  notification_banner: {
-                    enabled: true,
-                    features: {
-                      external_account_collection: true,
-                      disable_stripe_user_authentication: true
-                    } as any,
-                  },
-                  payouts: {
-                    enabled: true,
-                    features: {
-                      instant_payouts: true,
-                      standard_payouts: true,
-                      edit_payout_schedule: true,
-                      external_account_collection: true,
-                    },
-                  },
-                  payments: {
-                    enabled: true,
-                    features: {
-                      refund_management: true,
-                      dispute_management: true,
-                      capture_payments: true,
-                      destination_on_behalf_of_charge_management: true,
-                    },
-                  }
-            },
+            components: components,
         });
 
         console.log(accountSession);
@@ -109,7 +138,7 @@ async function _getStripeAccount(userId: string) {
                     mcc: "7999",
                     url: "https://www.dev.ventlyapp.com/p/" + userId,
                 },
-                
+
                 capabilities: {
                     transfers: { requested: true },
                     card_payments: { requested: true }
