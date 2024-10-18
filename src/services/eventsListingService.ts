@@ -1,7 +1,6 @@
 import { Op, QueryTypes } from 'sequelize';
 import { Event, EventVisibility } from '../models/event';
 import { EventCohost } from '../models/eventCohost';
-import { RSVP } from '../models/rsvp';
 import userService from './userService';
 import sequelize from '../config/db';
 
@@ -16,12 +15,14 @@ export class EventsListingService {
                     ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}),
                     ...(categoryId ? { categoryId: categoryId } : {}),
                     ...(cityId ? { cityId: cityId } : {}),
-                    ...(latitude && longitude && radius ? 
-                        { location: sequelize.where(
-                            sequelize.fn('ST_Distance', sequelize.col('location'), sequelize.fn('ST_GeomFromText', `POINT(${latitude} ${longitude})`)),
-                            { [Op.lt]: radius }
-                        ) }
-                    : {})
+                    ...(latitude && longitude && radius ?
+                        {
+                            location: sequelize.where(
+                                sequelize.fn('ST_Distance', sequelize.col('location'), sequelize.fn('ST_GeomFromText', `POINT(${latitude} ${longitude})`)),
+                                { [Op.lt]: radius }
+                            )
+                        }
+                        : {})
                 },
                 limit: limit,
                 offset: offset,
@@ -29,6 +30,7 @@ export class EventsListingService {
             });
             return events;
         } catch (error: any) {
+            console.log(error);
             throw new Error(`Error fetching public events: ${error.message}`);
         }
     }
@@ -63,9 +65,10 @@ export class EventsListingService {
             }
 
             query += " ORDER BY start DESC LIMIT :limit OFFSET :offset"
-            
+
             const events = await sequelize.query(query, {
-                replacements: { limit, offset, userId, 
+                replacements: {
+                    limit, offset, userId,
                     ... (keyword ? { keyword: keyword } : {}),
                     ... (categoryId ? { categoryId: categoryId } : {}),
                     ... (cityId ? { cityId: cityId } : {})
@@ -74,47 +77,69 @@ export class EventsListingService {
                 model: Event,
                 mapToModel: true
             });
-            
-            return events;
+        
+            const eventIds: number[] = []
+
+            events.map((event) => {
+                eventIds.push(event.id);
+            });
+
+            const result = await Event.findAll({
+                where: {
+                    id: eventIds
+                }
+            });
+
+            return result;
         } catch (error: any) {
+            console.log(error);
             throw new Error(`Error fetching RSVP'd events: ${error.message}`);
         }
     }
 
-    async getEventsUserIsCoHostOrOrganizerOf(userId: string, limit: number, offset: number, past: boolean) {
+    async getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit: number, offset: number, past: boolean, publicOnly: boolean, userId?: string, organizationId?: string) {
         try {
+
+            if (!userId && !organizationId) {
+                throw new Error('Either userId or organizationId must be provided');
+            }
 
             const eventIdsCohostUser = await EventCohost.findAll({
                 attributes: ['eventId'],
                 where: {
-                    userId: userId
+                    ...(userId ? { userId: userId } : {}),
+                    ...(organizationId ? { organizationId: organizationId } : {})
                 }
             });
 
-            const userOrganizationIds = await userService.getUserOrganizationIds(userId);
-
             let eventIdsCohostOrganization: any[] = []
+            let eventIdsCreatedByUser: any[] = []
 
-            if (userOrganizationIds.length > 0) {
+            if (userId) {
+                const userOrganizationIds = await userService.getUserOrganizationIds(userId);
+                
 
-                eventIdsCohostOrganization = await EventCohost.findAll({
-                    attributes: ['eventId'],
+                if (userOrganizationIds.length > 0) {
+
+                    eventIdsCohostOrganization = await EventCohost.findAll({
+                        attributes: ['eventId'],
+                        where: {
+                            organizationId: userOrganizationIds
+                        }
+                    });
+                }
+
+                eventIdsCreatedByUser = await Event.findAll({
+                    attributes: ['id'],
                     where: {
-                        organizationId: userOrganizationIds
+                        [Op.or]: [
+                            { userId: userId },
+                            { organizationId: userOrganizationIds }
+                        ]
+
                     }
                 });
             }
-
-            const eventIdsCreatedByUser = await Event.findAll({
-                attributes: ['id'],
-                where: {
-                    [Op.or]: [
-                        { userId: userId },
-                        { organizationId: userOrganizationIds }
-                    ]
-
-                }
-            });
 
             const allEventIds = [
                 ...eventIdsCohostUser.map(e => e.eventId),
@@ -127,7 +152,8 @@ export class EventsListingService {
             const events = await Event.findAll({
                 where: {
                     id: uniqueSortedEventIds,
-                    ...(past ? { end: { [Op.lte]: new Date() } } : { end: { [Op.gte]: new Date() } }) 
+                    ...(past ? { end: { [Op.lte]: new Date() } } : { end: { [Op.gte]: new Date() } }),
+                    ...(publicOnly ? { visibility: 0 } : {})
                 },
                 limit: limit,
                 offset: offset,

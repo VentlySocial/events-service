@@ -1,6 +1,7 @@
 import { Model, DataTypes, Sequelize } from 'sequelize';
 import { Currency } from './currency';
 import sequelize from '../config/db';
+import { ticketTierService } from '../services/ticketTierService';
 
 export class TicketTier extends Model {
   public id!: number;
@@ -63,5 +64,18 @@ TicketTier.init({
   tableName: 'ticket_tiers',
   timestamps: true, // Enable createdAt, updatedAt
 });
+
+export async function transformTicketTier(ticketTier: TicketTier) {
+  return {
+    id: ticketTier.uuid,
+    price: ticketTier.price,
+    label: ticketTier.label,
+    description: ticketTier.description,
+    ticketLimit: ticketTier.ticketLimit,
+    expires: ticketTier.expires,
+    currencyId: ticketTier.currencyId,
+    remaining: await ticketTierService.getRemainingTicketsForTier(ticketTier.id)
+  }
+}
 
 export default TicketTier;

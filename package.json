@@ -17,6 +17,8 @@
   "description": "",
   "dependencies": {
     "@aws-sdk/client-sns": "^3.650.0",
+    "@stripe/connect-js": "^3.3.17-beta-1",
+    "@stripe/react-connect-js": "^3.3.20-beta-2",
     "aws-jwt-verify": "^4.0.1",
     "aws-sdk": "^2.1685.0",
     "axios": "^1.7.7",
@@ -34,6 +36,7 @@
     "sequelize": "^6.37.4",
     "sequelize-typescript": "^2.1.6",
     "sqlite3": "^5.1.7",
+    "stripe": "^17.2.0",
     "ts-jest": "^29.2.5",
     "ts-node": "^10.9.2",
     "uuid": "^10.0.0"

@@ -1,6 +1,6 @@
 import { Model, DataTypes, Sequelize } from 'sequelize';
 import { Category } from './category';
-import { TicketTier } from './ticketTiers';
+import { TicketTier, transformTicketTier } from './ticketTiers';
 import { rsvpService } from '../services/rsvpService';
 import sequelize from '../config/db';
 import { ShortUrlEncoder } from '../utils/shortUrls';
@@ -8,6 +8,8 @@ import { Point } from './point';
 import { EventCohost } from './eventCohost';
 import eventCohostService from '../services/eventCohostService';
 import { transformCohost } from './eventCohost';
+import { ticketTierService } from '../services/ticketTierService';
+import categoryService from '../services/categoryService';
 
 export enum EventVisibility {
   PUBLIC = 0,
@@ -42,7 +44,7 @@ export class Event extends Model {
   public eventInvitationTypeId!: EVENT_INVITATION_TYPE;
   public visibility!: EventVisibility;
   public rsvpType!: RSVPType;
-  public categoryId!: Category;
+  public categoryId!: number;
 }
 
 Event.init({
@@ -157,7 +159,7 @@ export async function translateEvent(event: Event, userId?: string) {
 
 
   if (userId) {
-    return {
+    const evt = {
       id: event.uuid,
       shortUrl: event.shortUrl,
       userId: event.userId,
@@ -171,20 +173,40 @@ export async function translateEvent(event: Event, userId?: string) {
       eventInvitationTypeId: event.eventInvitationTypeId,
       start: event.start,
       end: event.end,
+      isHost: (await eventCohostService.isUserCohost(event.id, userId)),
       visibility: event.visibility,
       language: event.language,
       categoryId: event.categoryId,
-      rsvp: rsvpCount,
+      categoryName: (await categoryService.getAllCategories()).find((category) => category.id === event.categoryId)?.label ?? "Unknown",
+      lowestPrice: "",
       hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId),
+      rsvp: rsvpCount,
       hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
         return transformCohost(cohost)
       })),
-      rsvpPhotos: rsvpPhotos
+      rsvpPhotos: rsvpPhotos,
+      ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
+        return await transformTicketTier(ticketTier)
+      }))
     };
+
+    var lowest = -1;
+
+    for (const ticketTier of evt.ticketTiers) {
+      if (ticketTier && ticketTier.price) {
+        if (lowest === -1 || ticketTier.price < lowest) {
+          lowest = ticketTier.price;
+        }
+      }
+    }
+
+    evt.lowestPrice = lowest > 0? `$${lowest.toFixed(2)}` : "Free";
+
+    return evt;
 
   } else {
 
-    return {
+    const evt = {
       id: event.uuid,
       shortUrl: event.shortUrl,
       userId: event.userId,
@@ -198,16 +220,36 @@ export async function translateEvent(event: Event, userId?: string) {
       start: event.start,
       end: event.end,
       eventInvitationTypeId: event.eventInvitationTypeId,
+      isHost: false,
       visibility: event.visibility,
       language: event.language,
       categoryId: event.categoryId,
+      categoryName: (await categoryService.getAllCategories()).find((category) => category.id === event.categoryId)?.label ?? "Unknown",
+      lowestPrice: "",
       hasUserRsvpd: false,
       rsvp: rsvpCount,
       hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
         return transformCohost(cohost)
       })),
-      rsvpPhotos: rsvpPhotos
+      rsvpPhotos: rsvpPhotos,
+      ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
+        return await transformTicketTier(ticketTier)
+      }))
     };
+
+    var lowest = -1;
+
+    for (const ticketTier of evt.ticketTiers) {
+      if (ticketTier && ticketTier.price) {
+        if (lowest === -1 || ticketTier.price < lowest) {
+          lowest = ticketTier.price;
+        }
+      }
+    }
+
+    evt.lowestPrice = lowest > 0? `$${lowest.toFixed(2)}` : "Free";
+
+    return evt;
   }
 }
 
@@ -221,7 +263,7 @@ export async function translateEvents(events: Event[], userId?: string) {
 }
 
 export async function getShortUrl(eventId: number) {
-  const shortUrl = ShortUrlEncoder.encode(eventId + 100000);
+  const shortUrl = ShortUrlEncoder.encode(eventId);
   return shortUrl;
 }
 

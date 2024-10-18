@@ -38,22 +38,38 @@ EventCohost.init({
 });
 
 export async function transformCohost(cohost: EventCohost) {
-    
+
     if (cohost.userId) {
-        const user = await userService.getUser(cohost.userId)
-        return {
-            isUser: true,
-            isOrganization: false,
-            ...transformToSimpleUser(user)
+        try {
+            const user = await userService.getUser(cohost.userId)
+            return {
+                isUser: true,
+                isOrganization: false,
+                ...transformToSimpleUser(user)
+            }
+        } catch (error: any) {
+            console.error(error);
+            return {
+                isUser: false,
+                isOrganization: false
+            }
         }
     }
 
     if (cohost.organizationId) {
-        const organization = await organizationService.getOrganization(cohost.organizationId);
-        return {
-            isUser: false,
-            isOrganization: true,
-            ...organization
+        try {
+            const organization = await organizationService.getOrganization(cohost.organizationId);
+            return {
+                isUser: false,
+                isOrganization: true,
+                ...organization
+            }
+        } catch (error: any) {
+            console.error(error);
+            return {
+                isUser: false,
+                isOrganization: false
+            }
         }
     }
 

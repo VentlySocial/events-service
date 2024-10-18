@@ -34,6 +34,7 @@ export const getCohostsByEvent = async (req: AuthenticatedRequest, res: Response
         }));
         res.status(200).json(cohostsData);
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -44,6 +45,7 @@ export const removeCohost = async (req: AuthenticatedRequest, res: Response, nex
         await eventCohostService.removeCohost(parseInt(cohostId));
         res.status(200).json({ message: 'Cohost removed successfully' });
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -54,6 +56,7 @@ export const createInvite = async (req: AuthenticatedRequest, res: Response, nex
         const invite = await eventCohostInviteService.createInvite(eventId, userId);
         res.status(201).json(invite);
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -64,6 +67,7 @@ export const removeInvite = async (req: AuthenticatedRequest, res: Response, nex
         await eventCohostInviteService.removeInvite(parseInt(inviteId));
         res.status(200).json({ message: 'Invite removed successfully' });
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -74,6 +78,7 @@ export const respondToCohostInvite = async (req: AuthenticatedRequest, res: Resp
         await eventCohostInviteService.respondToInvite(parseInt(inviteId), response);
         res.status(200).json({ message: 'Invite response updated successfully' });
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };

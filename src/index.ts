@@ -6,6 +6,7 @@ import healthcheckRoutes from './routes/healthcheckRoutes';
 import currenciesRoutes from './routes/currenciesRoutes';
 import postsRoutes from './routes/postsRoutes';
 import citiesRoutes from './routes/citiesRoutes';
+import stripeRoutes from './routes/stripeRoutes';
 import sequelize from './config/db';
 const app = express();
 app.use(bodyParser.json());
@@ -17,6 +18,7 @@ currenciesRoutes(app);
 healthcheckRoutes(app);
 citiesRoutes(app);
 postsRoutes(app);
+stripeRoutes(app);
 
 // Start the server
 app.listen(config.port, async () => {

@@ -44,6 +44,7 @@ export class EventService {
             const event = await Event.findByPk(id);
             return event;
         } catch (error: any) {
+            console.log(error);
             throw new Error(error.message);
         }
     }

@@ -8,7 +8,8 @@ export const createTicketTier = async (req: AuthenticatedRequest, res: Response,
     try {
         const newPrice = await ticketTierService.createTicketTier(req.body);
         res.status(201).json(newPrice);
-    } catch (error: any) {
+    } catch (error: any) { 
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -19,6 +20,7 @@ export const getTicketTiers = async (req: AuthenticatedRequest, res: Response, n
         const prices = await ticketTierService.getTicketTiers((await eventService.getEventIdByUuid(uuid))!);
         res.status(200).json(prices);
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -30,6 +32,7 @@ export const deleteTicketTier = async (req: AuthenticatedRequest, res: Response,
         const result = await ticketTierService.deleteTicketTier(ticketTierId);
         res.status(200).json({ message: 'Price deleted successfully', result });
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
@@ -40,6 +43,7 @@ export const updateTicketTier = async (req: AuthenticatedRequest, res: Response,
         const result = await ticketTierService.updateTicketTier(parseInt(uuid), req.body);
         res.status(200).json({ message: 'Price updated successfully', result });
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
