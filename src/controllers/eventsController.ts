@@ -63,8 +63,9 @@ export const getEventByShortUrl = async (req: AuthenticatedRequest, res: Respons
         const event = await eventService.getEvent(eventId);
         if (!event) {
             res.status(404).json({ message: 'Event not found' });
-        }
+        } else {
         res.status(200).json(await translateEvent(event!, req.user?.uuid));
+        }
     } catch (error: any) {
         console.error(error);
         res.status(400).json({ message: error.message });
