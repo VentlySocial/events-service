@@ -187,7 +187,8 @@ export async function translateEvent(event: Event, userId?: string) {
       rsvpPhotos: rsvpPhotos,
       ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
         return await transformTicketTier(ticketTier)
-      }))
+      })),
+      rsvpType: event.rsvpType
     };
 
     var lowest = -1;
@@ -234,7 +235,8 @@ export async function translateEvent(event: Event, userId?: string) {
       rsvpPhotos: rsvpPhotos,
       ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
         return await transformTicketTier(ticketTier)
-      }))
+      })),
+      rsvpType: event.rsvpType
     };
 
     var lowest = -1;
