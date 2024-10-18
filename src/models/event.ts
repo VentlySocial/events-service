@@ -262,7 +262,7 @@ export async function translateEvents(events: Event[], userId?: string) {
 }
 
 export async function getShortUrl(eventId: number) {
-  const shortUrl = ShortUrlEncoder.encode(eventId + 100000);
+  const shortUrl = ShortUrlEncoder.encode(eventId);
   return shortUrl;
 }
 
