@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import categoryService from '../services/categoryService';
+import { categoryService } from '../services/categoryService';
+
 
 export const getCategories = async (req: Request, res: Response, next: NextFunction) => {
     try {
