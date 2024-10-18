@@ -84,8 +84,7 @@ async function _getStripeAccount(userId: string) {
                     card_payments: { requested: true }
                 },
                 email: "test@test.com",
-                country: "US",
-                type: "custom"
+                country: "US"
             });
 
             console.log(account);
