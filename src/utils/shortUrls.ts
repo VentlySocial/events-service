@@ -19,6 +19,7 @@ export class ShortUrlEncoder {
 		for (let i = 0; i < shortUrl.length; i++) {
 			num = num * ShortUrlEncoder.BASE + ShortUrlEncoder.BASE62.indexOf(shortUrl[i]);
 		}
+		console.log(num);
 		return num;
 	}
 }
