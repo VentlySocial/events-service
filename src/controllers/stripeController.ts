@@ -4,7 +4,7 @@ import Stripe from 'stripe';
 import { Response } from 'express';
 import { createStripeAccount, getStripeAccountByUserId } from '../services/stripeAccountServices';
 
-const stripe = new Stripe(config.stripeApiKey, { apiVersion: '2024-09-30.acacia; embedded_connect_beta=v2;' as any, typescript: true });
+const stripe = new Stripe(config.stripeApiKey, { apiVersion: '2024-09-30.acacia', typescript: true });
 
 export async function getAccountSessionForUser(req: AuthenticatedRequest, res: Response) {
 
