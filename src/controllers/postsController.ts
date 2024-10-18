@@ -30,6 +30,7 @@ export class PostsController {
         res.status(404).json({ error: 'Post not found' });
       }
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to create post' });
     }
   }
@@ -56,6 +57,7 @@ export class PostsController {
         res.status(404).json({ error: 'Post not found' });
       }
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to create post' });
     }
   }
@@ -80,6 +82,7 @@ export class PostsController {
         res.status(404).json({ error: 'Post not found' });
       }
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to create post' });
     }
   }
@@ -101,6 +104,7 @@ export class PostsController {
         res.status(404).json({ error: 'Post not found' });
       }
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to retrieve post' });
     }
   }
@@ -121,6 +125,7 @@ export class PostsController {
         res.status(404).json({ error: 'Post not found' });
       }
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to delete post' });
     }
   }
@@ -142,6 +147,7 @@ export class PostsController {
       );
       res.json(translatePosts(posts));
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to retrieve posts' });
     }
   }
@@ -161,6 +167,7 @@ export class PostsController {
       );
       res.json(translatePosts(posts));
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to retrieve posts' });
     }
   }
@@ -177,6 +184,7 @@ export class PostsController {
       );
       res.json(translatePosts(posts));
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to retrieve posts' });
     }
   }
@@ -187,6 +195,7 @@ export class PostsController {
       const likeCount = await postsService.likePost(postId, userId);
       res.json({ likeCount });
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to like post' });
     }
   }
@@ -197,6 +206,7 @@ export class PostsController {
       const likeCount = await postsService.unlikePost(postId, userId);
       res.json({ likeCount });
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to unlike post' });
     }
   }
@@ -217,6 +227,7 @@ export class PostsController {
         res.json(translatePosts(comments));
       });
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to retrieve comments' });
     }
   }

@@ -1,9 +1,18 @@
 import { Category } from '../models/category';
-export class CategoryService  {
+export class CategoryService {
+
     private categoryUuidCache: { [key: string]: Category } = {};
-    async getAllCategories () {
+    private categoryCache: Category[] = [];
+
+    public async getAllCategories() {
         try {
-            return await Category.findAll();
+
+            if (this.categoryCache.length === 0) {
+                const categories = await Category.findAll();
+                this.categoryCache = categories;
+            }
+
+            return this.categoryCache;
         } catch (error) {
             console.error('Error fetching categories:', error);
             throw new Error('Failed to fetch categories');
