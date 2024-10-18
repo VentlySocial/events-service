@@ -9,7 +9,7 @@ import { EventCohost } from './eventCohost';
 import eventCohostService from '../services/eventCohostService';
 import { transformCohost } from './eventCohost';
 import { ticketTierService } from '../services/ticketTierService';
-import categoryService from '../services/categoryService';
+import { categoryService } from '../services/categoryService';
 
 export enum EventVisibility {
   PUBLIC = 0,
