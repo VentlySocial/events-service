@@ -19,27 +19,8 @@ export async function getAccountSessionForUser(req: AuthenticatedRequest, res: R
                     enabled: true,
                     features: {
                       external_account_collection: true,
-                    },
-                  },
-                  tax_registrations: {
-                    enabled: true,
-                  },
-                  tax_settings: {
-                    enabled: true,
-                  },
-                payments: {
-                    enabled: true,
-                    features: {
-                      refund_management: true,
-                      dispute_management: true,
-                      capture_payments: true,
-                    }
-                  },
-                  account_management: {
-                    enabled: true,
-                    features: {
-                      external_account_collection: true,
-                    },
+                      disable_stripe_user_authentication: true
+                    } as any,
                   }
             },
         });
@@ -98,10 +79,11 @@ async function _getStripeAccount(userId: string) {
                 business_type: "individual",
                 capabilities: {
                     transfers: { requested: true },
-                    card_payments: { requested: true },
-                    tax_reporting_us_1099_k: { requested: true }
+                    card_payments: { requested: true }
                 },
+                email: "test@test.com",
                 country: "US",
+                type: "custom"
             });
 
             stripeAccount = await createStripeAccount(userId, undefined, account.id);
