@@ -83,7 +83,6 @@ async function _getStripeAccount(userId: string) {
                     transfers: { requested: true },
                     card_payments: { requested: true }
                 },
-                email: "test@test.com",
                 country: "US"
             });
 
