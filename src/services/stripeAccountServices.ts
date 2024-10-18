@@ -9,7 +9,11 @@ export async function createStripeAccount(userId: string | undefined, organizati
 }
 
 export async function getStripeAccountByUserId(userId: string): Promise<StripeAccount | null> {
-  return await StripeAccount.findOne({ where: { userId } });
+    try {
+        return await StripeAccount.findOne({ where: { userId } });
+    } catch (error) {
+        return null;
+    }
 }
 
 export async function getStripeAccountByOrganizationId(organizationId: string): Promise<StripeAccount | null> {
