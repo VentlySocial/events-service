@@ -21,6 +21,31 @@ export async function getAccountSessionForUser(req: AuthenticatedRequest, res: R
                       external_account_collection: true,
                       disable_stripe_user_authentication: true
                     } as any,
+                  },
+                  notification_banner: {
+                    enabled: true,
+                    features: {
+                      external_account_collection: true,
+                      disable_stripe_user_authentication: true
+                    } as any,
+                  },
+                  payouts: {
+                    enabled: true,
+                    features: {
+                      instant_payouts: true,
+                      standard_payouts: true,
+                      edit_payout_schedule: true,
+                      external_account_collection: true,
+                    },
+                  },
+                  payments: {
+                    enabled: true,
+                    features: {
+                      refund_management: true,
+                      dispute_management: true,
+                      capture_payments: true,
+                      destination_on_behalf_of_charge_management: true,
+                    },
                   }
             },
         });
@@ -79,9 +104,23 @@ async function _getStripeAccount(userId: string) {
                     user_id: userId!,
                 },
                 business_type: "individual",
+                business_profile: {
+                    name: "Vently",
+                    mcc: "7999",
+                    url: "https://www.dev.ventlyapp.com/p/" + userId,
+                },
+                
                 capabilities: {
                     transfers: { requested: true },
                     card_payments: { requested: true }
+                },
+                settings: {
+                    payments: {
+                        statement_descriptor: "VENTLYAPP.COM",
+                    },
+                    card_payments: {
+                        statement_descriptor_prefix: "VENTLY",
+                    }
                 },
                 country: "US"
             });
