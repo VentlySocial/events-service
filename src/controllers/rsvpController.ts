@@ -37,6 +37,18 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
             }
         
             await rsvpService.rsvp(eventId, userUuid, status, ttId, stripeTransactionId);
+
+
+            const notification: NotificationQueueEntry = {
+                type: NotificationQueueEntryTypes.USER_RSVP,
+                notification: {
+                    eventId: eventUuid,
+                    userId: userUuid,
+                    name: req.user!.firstName + " " + req.user!.lastName
+                }
+            };
+            notificationsService.createNotificationQueueEntry(notification);
+
             res.status(200).json({ message: 'RSVP successful' });
         } else if (event.rsvpType === RSVPType.REQUEST_TO_JOIN) {
             const newRsvpRequest = await rsvpRequestService.createRsvpRequest(eventId, userUuid);
