@@ -9,8 +9,7 @@ export class TicketTierService {
     private uuidCache = new LRUCache<string, number>({
         max: 1000000
     });
-
-
+    
     async getTicketTierIdByUuid(uuid: string): Promise<number> {
         let ticketTierId = this.uuidCache.get(uuid);
         if (ticketTierId) {
