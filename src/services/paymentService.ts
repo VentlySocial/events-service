@@ -26,20 +26,27 @@ export class PaymentService {
             throw new Error('Invalid ticket tier')
         }
         
+        const baseTicketAmount = Math.round(ticketTier.price * 100);
+        const feeAmount = Math.round(baseTicketAmount * 0.07); // 7% of the base ticket price
+        const totalAmount = baseTicketAmount + feeAmount;
+
         const paymentIntent = await stripe.paymentIntents.create({
-            amount: Math.round(ticketTier.price * 100),
+            amount: totalAmount,
             currency: 'usd',
-            application_fee_amount: 100,
+            application_fee_amount: feeAmount,
             transfer_data: {
                 destination: account.stripeAccountId,
             },
             metadata: {
                 eventId: eventId,
-                userId: userId
+                userId: userId,
+                baseTicketAmount: baseTicketAmount,
+                feeAmount: feeAmount
             }
         });
+
         return paymentIntent.client_secret
     }
-}
+} 
 
 export const paymentsService = new PaymentService()
