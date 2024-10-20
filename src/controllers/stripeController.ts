@@ -111,6 +111,7 @@ export async function getAccountSessionForUser(req: AuthenticatedRequest, res: R
     }
 }
 
+
 export async function getAccountForUser(req: AuthenticatedRequest, res: Response) {
 
     try {
