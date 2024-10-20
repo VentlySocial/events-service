@@ -157,6 +157,8 @@ export async function translateEvent(event: Event, userId?: string) {
     rsvpPhotos = await rsvpService.getRandomUserRsvpPhotos(event.id);
   }
 
+  const category = await Category.findByPk(event.categoryId);
+
 
   if (userId) {
     const evt = {
@@ -177,7 +179,8 @@ export async function translateEvent(event: Event, userId?: string) {
       visibility: event.visibility,
       language: event.language,
       categoryId: event.categoryId,
-      categoryName: (await Category.findByPk(event.categoryId))?.label ?? "Unknown",
+      categoryEmoji: category?.emoji ?? "",
+      categoryName: category?.label ?? "General",
       lowestPrice: "",
       hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId),
       rsvp: rsvpCount,
@@ -225,7 +228,8 @@ export async function translateEvent(event: Event, userId?: string) {
       visibility: event.visibility,
       language: event.language,
       categoryId: event.categoryId,
-      categoryName: (await Category.findByPk(event.categoryId))?.label ?? "Unknown",
+      categoryEmoji: category?.emoji ?? "",
+      categoryName: category?.label ?? "General",
       lowestPrice: "",
       hasUserRsvpd: false,
       rsvp: rsvpCount,
