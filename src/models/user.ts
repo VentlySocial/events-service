@@ -1,3 +1,5 @@
+import { SimpleUser } from "./simpleUser";
+
 export class User {
   public id!: number;
   public uuid!: string;
@@ -11,7 +13,7 @@ export class User {
   public isActive!: boolean
 }
 
-export function transformToSimpleUser(user: User) {
+export function transformToSimpleUser(user: User) : SimpleUser {
     return {
         uuid: user.uuid,
         name: user.firstName + " " + user.lastName,
