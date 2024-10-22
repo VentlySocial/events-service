@@ -42,6 +42,11 @@ export class InvitationService {
             throw new Error(`Failed to delete invitation: ${error.message}`);
         }
     }
+
+    async getInvitations(eventId: number) {
+        const invitations = await Invitation.findAll({ where: { event_id: eventId } });
+        return invitations;
+    }
 }
 
 export const invitationService = new InvitationService();

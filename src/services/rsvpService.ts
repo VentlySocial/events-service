@@ -1,12 +1,23 @@
 import { QueryTypes } from 'sequelize';
 import sequelize from '../config/db';
-import { RSVP, RSVPStatus } from '../models/rsvp';
+import rsvp, { RSVP, RSVPStatus } from '../models/rsvp';
 import { rsvpRequestService } from './rsvpRequestService';
 import e from 'express';
 import userService from './userService';
+import { LRUCache } from 'lru-cache';
 
 
 export class RsvpService {
+
+  private rsvpCache: LRUCache<number, number>;
+  private ticketTierRsvpCache: LRUCache<number, number>;
+  private userRsvpCache: LRUCache<{eventId: number, userId: string}, boolean>;
+
+  constructor() {
+    this.rsvpCache = new LRUCache({ max: 100000, ttl: 15 * 60 * 1000 }); // 5 minutes
+    this.ticketTierRsvpCache = new LRUCache({ max: 100000, ttl: 15 * 60 * 1000 }); // 5 minutes
+    this.userRsvpCache = new LRUCache({ max: 100000, ttl: 15 * 60 * 1000 }); // 5 minutes
+  }
 
   async rsvp(eventId: number, userId: string, status: RSVPStatus, ticketTierId?: number, stripeTransactionId?: string) {
     try {
@@ -19,6 +30,12 @@ export class RsvpService {
       } else {
         throw new Error(`Already RSVPed!`);
       }
+
+      this.rsvpCache.delete(eventId);
+      this.userRsvpCache.delete({eventId: eventId, userId: userId});
+      if (ticketTierId) {
+        this.ticketTierRsvpCache.delete(ticketTierId);
+      }
     } catch (error: any) {
       throw new Error(`Failed to RSVP: ${error.message}`);
     }
@@ -26,7 +43,12 @@ export class RsvpService {
 
   async getRsvpCountForTier(ticketTierId: number) {
     try {
+      const rsvpCount = this.ticketTierRsvpCache.get(ticketTierId);
+      if (rsvpCount) {
+        return rsvpCount;
+      }
       const count = await RSVP.count({ where: { ticketTierId } });
+      this.ticketTierRsvpCache.set(ticketTierId, count);
       return count;
     } catch (error: any) {
       throw new Error(`Failed to get RSVP count for tier: ${error.message}`);
@@ -46,7 +68,17 @@ export class RsvpService {
     }
   }
 
-  async getRsvpCount(eventId: number): Promise<number> {
+  async getRsvpCount(eventId: number, force: boolean = false): Promise<number> {
+    var count = this.rsvpCache.get(eventId);
+    if (count && !force) {
+      return count;
+    }
+    count = await this._getRsvpCount(eventId);
+    this.rsvpCache.set(eventId, count);
+    return count;
+  }
+
+  async _getRsvpCount(eventId: number): Promise<number> {
     try {
 
       const query = "SELECT COUNT(*) as records FROM rsvps WHERE eventId = :eventId AND status = 0";
@@ -65,7 +97,17 @@ export class RsvpService {
     }
   }
 
-  async hasUserRsvpd(eventId: number, userId: string): Promise<boolean> {
+  async hasUserRsvpd(eventId: number, userId: string, force: boolean = false): Promise<boolean> {
+    const hasRsvpd = this.userRsvpCache.get({eventId: eventId, userId: userId});
+    if (hasRsvpd && !force) {
+      return hasRsvpd;
+    }
+    const result = await this._hasUserRsvpd(eventId, userId);
+    this.userRsvpCache.set({eventId: eventId, userId: userId}, result);
+    return result;
+  }
+
+  async _hasUserRsvpd(eventId: number, userId: string): Promise<boolean> {
     try {
       const rsvp = await RSVP.findOne({ where: { eventId, userId } });
       return !!rsvp; // Returns true if rsvp exists, false otherwise

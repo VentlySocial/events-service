@@ -157,7 +157,7 @@ export async function translateEvent(event: Event, userId?: string) {
     rsvpPhotos = await rsvpService.getRandomUserRsvpPhotos(event.id);
   }
 
-  const category = await Category.findByPk(event.categoryId);
+  const category = await categoryService.getCategory(event.categoryId);
 
 
   if (userId) {

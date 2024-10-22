@@ -10,7 +10,7 @@ import { getEvents, getPublicEventsForOrganization, getPublicEventsForUser } fro
 
 import express from 'express';
 import { checkCohostPermission } from '../middlewares/checkEventPermissions';
-import { createInvitation } from '../controllers/invitationController';
+import { createInvitation, getInvitations } from '../controllers/invitationController';
 import { getCategories } from '../controllers/categoriesController';
 
 export default function (app: Express) {
@@ -46,6 +46,7 @@ export default function (app: Express) {
     app.get('/categories', getCategories);
     
     // Invitations Routes
+    app.get('/events/:uuid/invites', authenticate, checkCohostPermission, getInvitations);
     app.post('/events/:uuid/invites', authenticate, checkCohostPermission, createInvitation);
 
     app.get('/users/:uuid/events', optionalAuthenticate, getPublicEventsForUser);
