@@ -16,6 +16,15 @@ export class EventService {
         max: 1000000
     });
 
+    private eventCache: LRUCache<number, Event>;
+
+    constructor() {
+        this.eventCache = new LRUCache<number, Event>({
+            max: 1000,  // Cache up to 1000 events
+            ttl: 1000 * 60 * 5  // Cache for 5 minutes
+        });
+    }
+
     async getEventIdByUuid(uuid: string): Promise<number> {
         let eventId = this.uuidCache.get(uuid);
         if (eventId) {
