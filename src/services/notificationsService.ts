@@ -12,7 +12,8 @@ export enum VentlyNotificationActionType {
     EVENT_UPDATED = 6,
     FOLLOWER_EVENT_CREATED = 8,
     FOLLOWER_RSVP = 9,
-    GENERAL_MESSAGE = 10
+    GENERAL_MESSAGE = 10,
+    INVITATION = 11
 }
 
 export class NotificationsService {

@@ -2,16 +2,27 @@ import { Response } from 'express';
 import { AuthenticatedRequest } from '../middlewares/auth';
 import { eventService } from '../services/eventService';
 import { invitationService } from '../services/invitationService';
-import { transformToSimpleInvitation } from '../models/invitation';
+import invitation, { transformToSimpleInvitation } from '../models/invitation';
+import { notificationsService, VentlyNotificationActionType } from '../services/notificationsService';
+
 export const createInvitation = async (req: AuthenticatedRequest, res: Response) => {
     try {
 
         const { uuid } = req.params;
-        const { phoneNumber, firstName, lastName, email } = req.body;
+        const { phoneNumber, firstName, lastName, email, userId } = req.body;
 
         const eventId = await eventService.getEventIdByUuid(uuid);
+        const evt = await eventService.getEvent(eventId);
+        if (evt) {
 
-        const invitation = await invitationService.createInvitation(eventId, req.user!.uuid, phoneNumber, firstName, lastName, email);
+            if (userId) {
+                const invitation = await invitationService.createInvitationByUserId(eventId, req.user!.uuid, userId);
+
+                await notificationsService.sendNotification(userId, `${req.user!.firstName} has invited you to ${evt.name}`, VentlyNotificationActionType.INVITATION, eventId.toString());
+            } else {
+                const invitation = await invitationService.createInvitationByEmailAndPhoneNumber(eventId, req.user!.uuid, phoneNumber, firstName, lastName, email);
+            }
+        }
 
         res.status(201).json(invitation);
     } catch (error) {

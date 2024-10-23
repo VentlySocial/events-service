@@ -4,7 +4,7 @@ import { normalizePhoneNumber } from '../utils/phoneNumber';
 import userService from './userService';
 
 export class InvitationService {
-    async createInvitation(eventId: number, inviterId: string, phoneNumber?: string, email?: string, firstName?: string, lastName?: string) {
+    async createInvitationByEmailAndPhoneNumber(eventId: number, inviterId: string, phoneNumber?: string, email?: string, firstName?: string, lastName?: string) {
         try {
             let invitee: User | null = null;
             if (phoneNumber) {
@@ -21,7 +21,32 @@ export class InvitationService {
                 event_id: eventId,
                 inviter_id: inviterId,
                 invitee_id: invitee!.uuid,
-                email: email
+                email: email,
+                phone_number: phoneNumber,
+                first_name: firstName,
+                last_name: lastName
+            });
+
+            return invitation;
+        } catch (error: any) {
+            throw new Error(`Failed to create invitation: ${error.message}`);
+        }
+    }
+
+        async createInvitationByUserId(eventId: number, inviterId: string, inviteeId: string) {
+        try {
+            const invitee = await userService.getUser(inviteeId);
+            if (!invitee) {
+                throw new Error('Invitee not found');
+            }
+
+            const invitation = await Invitation.create({
+                event_id: eventId,
+                inviter_id: inviterId,
+                invitee_id: invitee!.uuid,
+                first_name: invitee!.firstName,
+                last_name: invitee!.lastName,
+                phone_number: invitee!.phoneNumber
             });
 
             return invitation;
