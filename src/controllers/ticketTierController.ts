@@ -29,7 +29,7 @@ export const getTicketTiers = async (req: AuthenticatedRequest, res: Response, n
 };
 
 export const deleteTicketTier = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const uuid = req.params.ticketTierId;
+    const uuid = req.params.ticketTierUuid;
     const id = await ticketTierService.getTicketTierIdByUuid(uuid);
     try {
         const result = await ticketTierService.deleteTicketTier(id);
