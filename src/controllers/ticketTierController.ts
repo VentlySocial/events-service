@@ -5,8 +5,11 @@ import { eventService } from '../services/eventService';
 
 export const createTicketTier = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const { uuid } = req.params;
+
+    const eventId = await eventService.getEventIdByUuid(uuid);
+
     try {
-        const newPrice = await ticketTierService.createTicketTier(req.body);
+        const newPrice = await ticketTierService.createTicketTier(eventId, req.body);
         res.status(201).json(newPrice);
     } catch (error: any) { 
         console.error(error);

@@ -41,8 +41,9 @@ export class TicketTierService {
         }
     }
 
-    async createTicketTier(priceData: any) {
+    async createTicketTier(eventId: number, priceData: any) {
         try {
+            priceData.eventId = eventId;
             const newPrice = await TicketTier.create(priceData);
             this.ticketTierCache.delete(`event_${newPrice.eventId}`);
             return newPrice;
