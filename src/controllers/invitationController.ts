@@ -18,7 +18,7 @@ export const createInvitation = async (req: AuthenticatedRequest, res: Response)
             if (userId) {
                 const invitation = await invitationService.createInvitationByUserId(eventId, req.user!.uuid, userId);
 
-                await notificationsService.sendNotification(userId, `${req.user!.firstName} has invited you to ${evt.name}`, VentlyNotificationActionType.INVITATION, eventId.toString());
+                await notificationsService.sendNotification(userId, `${req.user!.firstName} has invited you to ${evt.name}`, VentlyNotificationActionType.INVITATION, evt.uuid);
             } else {
                 const invitation = await invitationService.createInvitationByEmailAndPhoneNumber(eventId, req.user!.uuid, phoneNumber, firstName, lastName, email);
             }
