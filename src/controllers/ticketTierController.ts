@@ -4,7 +4,7 @@ import { ticketTierService } from '../services/ticketTierService';
 import { eventService } from '../services/eventService';
 
 export const createTicketTier = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const uuid = req.body.eventId;
+    const uuid = req.params.uuid;
 
     const eventId = await eventService.getEventIdByUuid(uuid);
 
