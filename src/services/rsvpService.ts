@@ -5,18 +5,21 @@ import { rsvpRequestService } from './rsvpRequestService';
 import e from 'express';
 import userService from './userService';
 import { LRUCache } from 'lru-cache';
-
+import { ticketTierService } from './ticketTierService';
 
 export class RsvpService {
 
   private rsvpCache: LRUCache<number, number>;
   private ticketTierRsvpCache: LRUCache<number, number>;
   private userRsvpCache: LRUCache<{eventId: number, userId: string}, boolean>;
+  private rsvpPhotosCache: LRUCache<number, {photoId: string, photoBlurhash: string}[]>
 
   constructor() {
-    this.rsvpCache = new LRUCache({ max: 100000, ttl: 15 * 60 * 1000 }); // 5 minutes
-    this.ticketTierRsvpCache = new LRUCache({ max: 100000, ttl: 15 * 60 * 1000 }); // 5 minutes
-    this.userRsvpCache = new LRUCache({ max: 100000, ttl: 15 * 60 * 1000 }); // 5 minutes
+    this.rsvpCache = new LRUCache({ max: 100000 }); // 5 minutes
+    this.ticketTierRsvpCache = new LRUCache({ max: 100000 }); // 5 minutes
+    this.userRsvpCache = new LRUCache({ max: 100000 }); // 5 minutes
+    this.rsvpPhotosCache = new LRUCache({ max: 100000 });
+    
   }
 
   async rsvp(eventId: number, userId: string, status: RSVPStatus, ticketTierId?: number, stripeTransactionId?: string) {
@@ -35,6 +38,7 @@ export class RsvpService {
       this.userRsvpCache.delete({eventId: eventId, userId: userId});
       if (ticketTierId) {
         this.ticketTierRsvpCache.delete(ticketTierId);
+        ticketTierService.invalidateRemainingTicketsForTierCache(ticketTierId);
       }
     } catch (error: any) {
       throw new Error(`Failed to RSVP: ${error.message}`);
@@ -118,14 +122,20 @@ export class RsvpService {
 
   async getRandomUserRsvpPhotos(eventId: number) {
     try {
+      const results = this.rsvpPhotosCache.get(eventId);
+      if (results)
+        return results;
+
       const rsvps = await RSVP.findAll({ attributes: ['userId'], where: { eventId }, limit: 3 });
-      return await Promise.all(rsvps.map(async (rsvp) => {
+      const nr = await Promise.all(rsvps.map(async (rsvp) => {
         const user = await userService.getUser(rsvp.userId);
         return {
-          photoId: user.profilePhotoId,
-          photoBlurhash: user.profilePhotoBlurhash
+          photoId: user.profilePhotoId ?? "",
+          photoBlurhash: user.profilePhotoBlurhash ?? ""
         }
       }));
+      this.rsvpPhotosCache.set(eventId, nr);
+      return nr;
     } catch (error: any) {
       throw new Error(`Failed to retrieve random user RSVP photos: ${error.message}`);
     }
