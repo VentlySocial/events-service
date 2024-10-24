@@ -4,7 +4,7 @@ import { ticketTierService } from '../services/ticketTierService';
 import { eventService } from '../services/eventService';
 
 export const createTicketTier = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { uuid } = req.params;
+    const uuid = req.body.eventId;
 
     const eventId = await eventService.getEventIdByUuid(uuid);
 
@@ -29,10 +29,10 @@ export const getTicketTiers = async (req: AuthenticatedRequest, res: Response, n
 };
 
 export const deleteTicketTier = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { uuid } = req.params;
+    const uuid = req.params.ticketTierId;
+    const id = await ticketTierService.getTicketTierIdByUuid(uuid);
     try {
-        const ticketTierId = await ticketTierService.getTicketTierIdByUuid(uuid);
-        const result = await ticketTierService.deleteTicketTier(ticketTierId);
+        const result = await ticketTierService.deleteTicketTier(id);
         res.status(200).json({ message: 'Price deleted successfully', result });
     } catch (error: any) {
         console.error(error);
@@ -41,9 +41,16 @@ export const deleteTicketTier = async (req: AuthenticatedRequest, res: Response,
 };
 
 export const updateTicketTier = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { uuid } = req.params;
+    const ticketTierUuid = req.params.ticketTierUuid;
+    const uuid = req.body.eventId;
+    const eventId = await eventService.getEventIdByUuid(uuid);
+    const ticketTierId = await ticketTierService.getTicketTierIdByUuid(ticketTierUuid);
+
+    const updatedTicketTier = req.body;
+    updatedTicketTier.eventId = eventId;
+    updatedTicketTier.id = ticketTierId;
     try {
-        const result = await ticketTierService.updateTicketTier(parseInt(uuid), req.body);
+        const result = await ticketTierService.updateTicketTier(ticketTierId, updatedTicketTier);
         res.status(200).json({ message: 'Price updated successfully', result });
     } catch (error: any) {
         console.error(error);
