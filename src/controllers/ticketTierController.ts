@@ -9,7 +9,7 @@ export const createTicketTier = async (req: AuthenticatedRequest, res: Response,
     const eventId = await eventService.getEventIdByUuid(uuid);
 
     try {
-        const newPrice = await ticketTierService.createTicketTier(eventId, req.body);
+        const newPrice = await ticketTierService.createTicketTier(eventId, req.user!.uuid, req.body as any);
         res.status(201).json(newPrice);
     } catch (error: any) { 
         console.error(error);
