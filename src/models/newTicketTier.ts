@@ -5,5 +5,5 @@ export interface NewTicketTier {
     price: number;
     currencyId: number;
     quantity: number;
-    expiresAt: Date;
+    expiresAt?: Date;
 }

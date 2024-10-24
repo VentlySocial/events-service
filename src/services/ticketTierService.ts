@@ -41,7 +41,7 @@ export class TicketTierService {
         }
     }
 
-    async createTicketTier(eventId: number, priceData: NewTicketTier) {
+    async createTicketTier(eventId: number, userId: string, priceData: NewTicketTier) {
         try {
             const ticket = {
                 expires: priceData.expiresAt,
@@ -49,12 +49,15 @@ export class TicketTierService {
                 price: priceData.price,
                 label: priceData.label,
                 description: priceData.description,
-                eventId: eventId
+                eventId: eventId,
+                userId: userId,
+                currencyId: 1
             }
             const newPrice = await TicketTier.create(ticket);
             this.ticketTierCache.delete(`event_${newPrice.eventId}`);
             return newPrice;
         } catch (error: any) {
+            console.error(error);
             throw new Error(`Error creating price: ${error.message}`);
         }
     }
