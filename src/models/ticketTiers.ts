@@ -10,7 +10,7 @@ export class TicketTier extends Model {
   public eventId!: number;
   public ticketLimit?: number;
   public expires?: Date;
-  public currencyId!: Currency;
+  public currencyId!: number;
   public price?: number;
   public label!: string;
   public description!: string;
