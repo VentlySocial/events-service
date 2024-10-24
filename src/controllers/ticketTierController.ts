@@ -42,7 +42,7 @@ export const deleteTicketTier = async (req: AuthenticatedRequest, res: Response,
 
 export const updateTicketTier = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const ticketTierUuid = req.params.ticketTierUuid;
-    const uuid = req.body.eventId;
+    const uuid = req.params.uuid;
     const eventId = await eventService.getEventIdByUuid(uuid);
     const ticketTierId = await ticketTierService.getTicketTierIdByUuid(ticketTierUuid);
 

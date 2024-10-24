@@ -26,7 +26,7 @@ export default function (app: Express) {
     app.get('/events/:uuid/ticket_tiers', getTicketTiers);
     app.post('/events/:uuid/ticket_tiers', authenticate, checkCohostPermission, createTicketTier);
     app.post('/events/:uuid/ticket_tiers/:ticketTierUuid', authenticate, checkCohostPermission, updateTicketTier);
-    app.delete('/events/:uuid/ticket_tiers', authenticate, checkCohostPermission, deleteTicketTier);
+    app.delete('/events/:uuid/ticket_tiers/:ticketTierUuid', authenticate, checkCohostPermission, deleteTicketTier);
 
     // Event Cohosts Routes
     app.get('/events/:uuid/cohosts', getCohostsByEvent);
