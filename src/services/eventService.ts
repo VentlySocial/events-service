@@ -117,8 +117,8 @@ export class EventService {
                     price: ticketTier.price,
                     label: ticketTier.label,
                     currencyId: ticketTier.currencyId,
-                    ticketLimit: ticketTier.ticketLimit,
-                    expires: ticketTier.expires
+                    ticketLimit: ticketTier.quantity,
+                    expires: ticketTier.expiresAt
                 });
             }
 
