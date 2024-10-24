@@ -30,6 +30,7 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
         const past = queryString.getAsWithDefault<boolean>('past', QueryValueType.BOOLEAN, false);
         const latitude = queryString.getAsOrUndefined<number>('latitude', QueryValueType.NUMBER);
         const longitude = queryString.getAsOrUndefined<number>('longitude', QueryValueType.NUMBER);
+        const organizationId = queryString.getAsOrUndefined<string>('organizationId', QueryValueType.STRING);
         const radius = queryString.getAsOrUndefined<number>('radius', QueryValueType.NUMBER);
 
         if (latitude && (!longitude || !radius)) {
@@ -56,6 +57,10 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
             }
         }
 
+        if (organizationId && (hosting || attending || latitude || longitude || radius || keyword)) {
+            throw new Error('Organization ID is not permitted when filtering by hosting, attending, latitude, longitude, radius, or keyword');
+        }
+
         if (hosting || attending) {
             if (!req.user) {
                 throw new Error('Must be logged in to filter by hosting or attending');
@@ -69,6 +74,8 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
         }
         else if (attending) {
             events = await eventsListingService.getEventsUserRSVPedTo(req.user!.uuid, limit, offset, past, keyword, categoryId, cityId);
+        } else if (organizationId) {
+            events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, past, false, undefined, organizationId);
         } else {
             events = await eventsListingService.getPublicEvents(limit, offset, past, keyword, categoryId, cityId, latitude, longitude, radius);
         }
