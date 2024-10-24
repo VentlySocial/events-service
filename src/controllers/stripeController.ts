@@ -1,9 +1,11 @@
 import config from "../config/config";
 import { AuthenticatedRequest } from "../middlewares/auth";
 import Stripe from 'stripe';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { createStripeAccount, getStripeAccountByOrganizationId, getStripeAccountByUserId } from '../services/stripeAccountServices';
 import { QueryStringParser, QueryValueType } from "../utils/queryStringParser";
+import { rsvpService } from '../services/rsvpService';
+import { RSVPStatus } from "../models/rsvp";
 
 const stripe = new Stripe(config.stripeApiKey, { apiVersion: '2024-09-30.acacia', typescript: true });
 
@@ -356,4 +358,45 @@ async function _getStripeAccountForOrganization(organizationId: string) {
     }
 
     return stripeAccount!.stripeAccountId!;
+}
+
+export async function performStripeWebhook(req: Request, res: Response) {
+    let evt = req.body as Stripe.Event;
+    if (config.stripeWebhookSecret) {
+      // Get the signature sent by Stripe
+      const signature = req.headers['stripe-signature'];
+      try {
+        evt = stripe.webhooks.constructEvent(
+          req.body,
+          signature!,
+          config.stripeWebhookSecret
+        );
+      } catch (err: any) {
+        console.log(`⚠️  Webhook signature verification failed.`, err.message);
+        res.sendStatus(400);
+        return;
+      }
+    }
+  
+    // Handle the event
+    switch (evt.type) {
+      case 'payment_intent.succeeded':
+        const paymentIntent = evt.data.object;
+
+        if (paymentIntent.status && paymentIntent.status === "succeeded") {
+            const eventId = parseInt(paymentIntent.metadata["eventId"]);
+            const userId = paymentIntent.metadata["userId"];
+            const ticketTierId = parseInt(paymentIntent.metadata["ticketTierId"]);
+            if (eventId && userId && ticketTierId) {
+                await rsvpService.rsvp(eventId, userId, RSVPStatus.GOING, ticketTierId, paymentIntent.id);
+            }
+        }
+
+        console.log(`PaymentIntent for ${paymentIntent.amount} was successful!`);
+        break;
+      default:
+        console.log(`Unhandled event type ${evt.type}.`);
+    }
+  
+    res.send();
 }

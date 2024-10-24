@@ -41,7 +41,8 @@ export class PaymentService {
                 eventId: eventId,
                 userId: userId,
                 baseTicketAmount: baseTicketAmount,
-                feeAmount: feeAmount
+                feeAmount: feeAmount,
+                ticketTierId: ticketTier.id
             }
         });
 
