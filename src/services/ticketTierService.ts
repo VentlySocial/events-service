@@ -41,10 +41,17 @@ export class TicketTierService {
         }
     }
 
-    async createTicketTier(eventId: number, priceData: any) {
+    async createTicketTier(eventId: number, priceData: NewTicketTier) {
         try {
-            priceData.eventId = eventId;
-            const newPrice = await TicketTier.create(priceData);
+            const ticket = {
+                expires: priceData.expiresAt,
+                ticketLimit: priceData.quantity,
+                price: priceData.price,
+                label: priceData.label,
+                description: priceData.description,
+                eventId: eventId
+            }
+            const newPrice = await TicketTier.create(ticket);
             this.ticketTierCache.delete(`event_${newPrice.eventId}`);
             return newPrice;
         } catch (error: any) {
@@ -119,8 +126,8 @@ export class TicketTierService {
             }
 
             
-            ticketTier.expires = ticketTierData.expires;
-            ticketTier.ticketLimit = ticketTierData.ticketLimit;
+            ticketTier.expires = ticketTierData.expiresAt;
+            ticketTier.ticketLimit = ticketTierData.quantity;
             ticketTier.price = ticketTierData.price;
             ticketTier.label = ticketTierData.label;
             ticketTier.description = ticketTierData.description;
