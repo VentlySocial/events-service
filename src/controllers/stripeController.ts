@@ -128,13 +128,11 @@ export async function getAccountSessionForOrganization(req: AuthenticatedRequest
 
     try {
         const uuid = req.params.uuid;
-        
-        ;
 
         const queryStringParser = new QueryStringParser(req.query);
         const ui = queryStringParser.getAsWithDefault<string>("ui", QueryValueType.STRING, "onboarding");
 
-        const account = await _getStripeAccount(userId!);
+        const account = await _getStripeAccountForOrganization(uuid!);
 
         let components: Stripe.AccountSessionCreateParams.Components | undefined = undefined;
 
