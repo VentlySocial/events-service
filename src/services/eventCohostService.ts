@@ -7,12 +7,10 @@ import { Event } from '../models/event';
 export class EventCohostService {
 
     private cohostCache = new LRUCache<number, EventCohost[]>({
-        max: 1000, // Adjust this value based on your needs
-        ttl: 1000 * 60 * 5 // 5 minutes TTL
+        max: 1000, // Adjust this value based on your need
     });
     private userCohostCache = new LRUCache<{eventId: number, userId: string}, boolean>({
-        max: 10000, // Adjust this value based on your needs
-        ttl: 1000 * 60 * 5 // 5 minutes TTL
+        max: 10000
     });
 
     async getCohostsFromCache(eventId: number): Promise<EventCohost[] | undefined> {

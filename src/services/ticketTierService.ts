@@ -9,6 +9,14 @@ export class TicketTierService {
     private uuidCache = new LRUCache<string, number>({
         max: 1000000
     });
+
+    private ticketTierCache = new LRUCache<string, TicketTier[]>({
+        max: 1000000
+    });
+
+    private remainingTicketsForTierCache = new LRUCache<number, number>({
+        max: 1000000
+    });
     
     async getTicketTierIdByUuid(uuid: string): Promise<number> {
         let ticketTierId = this.uuidCache.get(uuid);
@@ -36,6 +44,7 @@ export class TicketTierService {
     async createTicketTier(priceData: any) {
         try {
             const newPrice = await TicketTier.create(priceData);
+            this.ticketTierCache.delete(`event_${newPrice.eventId}`);
             return newPrice;
         } catch (error: any) {
             throw new Error(`Error creating price: ${error.message}`);
@@ -44,12 +53,18 @@ export class TicketTierService {
 
     async getTicketTiers(eventId: number) {
         try {
-            const price = await TicketTier.findAll({
+            const ticketTiers = this.ticketTierCache.get(`event_${eventId}`);
+            if (ticketTiers) {
+                return ticketTiers;
+            }
+
+            const tiers = await TicketTier.findAll({
                 where: {
                  eventId: eventId
                 }
             });
-            return price;
+            this.ticketTierCache.set(`event_${eventId}`, tiers);
+            return tiers;
         } catch (error: any) {
             throw new Error(`Error fetching price: ${error.message}`);
         }
@@ -57,12 +72,13 @@ export class TicketTierService {
 
     async deleteTicketTier(ticketTierId: number) {
         try {
-            const result = await TicketTier.destroy({
-                where: {
-                    id: ticketTierId
-                }
-            });
-            return result;
+            const ticketTier = await TicketTier.findByPk(ticketTierId);
+            if (!ticketTier) {
+                throw new Error('Ticket tier not found');
+            }
+            ticketTier.destroy();
+            this.remainingTicketsForTierCache.delete(ticketTierId);
+            this.ticketTierCache.delete(`event_${ticketTier.eventId}`);
         } catch (error: any) {
             throw new Error(`Error deleting price: ${error.message}`);
         }
@@ -70,6 +86,11 @@ export class TicketTierService {
 
     async getRemainingTicketsForTier(ticketTierId: number) {
         try {
+            const cachedRemainingTickets = this.remainingTicketsForTierCache.get(ticketTierId);
+            if (cachedRemainingTickets) {
+                return cachedRemainingTickets;
+            }
+
             const ticketTier = await TicketTier.findByPk(ticketTierId);
 
             if (!ticketTier) {
@@ -82,6 +103,7 @@ export class TicketTierService {
 
             const rsvpCount = await rsvpService.getRsvpCountForTier(ticketTierId);
             const remainingTickets = ticketTier.ticketLimit - rsvpCount;
+            this.remainingTicketsForTierCache.set(ticketTierId, remainingTickets);
             return remainingTickets;
         } catch (error: any) {
             throw new Error(`Error fetching remaining tickets for tier: ${error.message}`);
@@ -103,6 +125,8 @@ export class TicketTierService {
             ticketTier.description = ticketTierData.description;
 
             await ticketTier.save();
+            this.remainingTicketsForTierCache.delete(ticketTierId);
+            this.ticketTierCache.delete(`event_${ticketTier.eventId}`);
             return ticketTier;
         } catch (error: any) {
             throw new Error(`Error updating ticket tier: ${error.message}`);
@@ -116,6 +140,10 @@ export class TicketTierService {
         } catch (error: any) {
             throw new Error(`Error fetching currency: ${error.message}`);
         }
+    }
+
+    async invalidateRemainingTicketsForTierCache(ticketTierId: number) {
+        this.remainingTicketsForTierCache.delete(ticketTierId);
     }
 }
 
