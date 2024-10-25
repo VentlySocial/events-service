@@ -16,7 +16,7 @@ export async function createIntent(req: AuthenticatedRequest, res: Response) {
     try {
         const { eventUuid, ticketTierUuid } = req.body;
 
-        const userId = req.user?.id;
+        const userId = req.user?.uuid;
         
         const eventId = await eventService.getEventIdByUuid(eventUuid)
         const ticketTierId = await ticketTierService.getTicketTierIdByUuid(ticketTierUuid)
