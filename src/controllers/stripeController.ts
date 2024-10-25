@@ -17,7 +17,7 @@ export async function hasSellerAccount(req: AuthenticatedRequest, res: Response)
         }
 
         const account = await getStripeAccountByUserId(userId);
-        
+
         return res.json({ hasAccount: !!account });
     } catch (error) {
         console.error('Error checking seller account:', error);
@@ -28,9 +28,9 @@ export async function hasSellerAccount(req: AuthenticatedRequest, res: Response)
 export async function organizationHasSellerAccount(req: AuthenticatedRequest, res: Response) {
     try {
         const uuid = req.params.uuid;
-        
+
         const account = await getStripeAccountByOrganizationId(uuid);
-        
+
         return res.json({ hasAccount: !!account });
     } catch (error) {
         console.error('Error checking seller account:', error);
@@ -361,42 +361,49 @@ async function _getStripeAccountForOrganization(organizationId: string) {
 }
 
 export async function performStripeWebhook(req: Request, res: Response) {
-    let evt = req.body as Stripe.Event;
-    if (config.stripeWebhookSecret) {
-      // Get the signature sent by Stripe
-      const signature = req.headers['stripe-signature'];
-      try {
-        evt = stripe.webhooks.constructEvent(
-          req.body,
-          signature!,
-          config.stripeWebhookSecret
-        );
-      } catch (err: any) {
-        console.log(`⚠️  Webhook signature verification failed.`, err.message);
-        res.sendStatus(400);
-        return;
-      }
-    }
-  
-    // Handle the event
-    switch (evt.type) {
-      case 'payment_intent.succeeded':
-        const paymentIntent = evt.data.object;
-
-        if (paymentIntent.status && paymentIntent.status === "succeeded") {
-            const eventId = parseInt(paymentIntent.metadata["eventId"]);
-            const userId = paymentIntent.metadata["userId"];
-            const ticketTierId = parseInt(paymentIntent.metadata["ticketTierId"]);
-            if (eventId && userId && ticketTierId) {
-                await rsvpService.rsvp(eventId, userId, RSVPStatus.GOING, ticketTierId, paymentIntent.id);
+    try {
+        let evt = req.body as Stripe.Event;
+        if (config.stripeWebhookSecret) {
+            // Get the signature sent by Stripe
+            const signature = req.headers['stripe-signature'];
+            try {
+                evt = stripe.webhooks.constructEvent(
+                    req.body,
+                    signature!,
+                    config.stripeWebhookSecret
+                );
+            } catch (err: any) {
+                console.log(`⚠️  Webhook signature verification failed.`, err.message);
+                res.sendStatus(400);
+                return;
             }
         }
 
-        console.log(`PaymentIntent for ${paymentIntent.amount} was successful!`);
-        break;
-      default:
-        console.log(`Unhandled event type ${evt.type}.`);
+        // Handle the event
+        switch (evt.type) {
+            case 'payment_intent.succeeded':
+                const paymentIntent = evt.data.object;
+
+                if (paymentIntent.status && paymentIntent.status === "succeeded") {
+                    const eventId = parseInt(paymentIntent.metadata["eventId"]);
+                    const userId = paymentIntent.metadata["userId"];
+                    const ticketTierId = parseInt(paymentIntent.metadata["ticketTierId"]);
+                    if (eventId && userId && ticketTierId) {
+                        await rsvpService.rsvp(eventId, userId, RSVPStatus.GOING, ticketTierId, paymentIntent.id);
+                    }
+                }
+
+                console.log(`PaymentIntent for ${paymentIntent.amount} was successful!`);
+                break;
+            default:
+                console.log(`Unhandled event type ${evt.type}.`);
+        }
+
+        res.sendStatus(200);
     }
-  
-    res.sendStatus(200);
+    catch (err) {
+        console.log(err);
+        res.status(500);
+        res.send({ error: err });
+    }
 }
