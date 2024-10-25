@@ -7,7 +7,7 @@ import TicketTier from "../models/ticketTiers";
 
 const stripe = new Stripe(config.stripeApiKey, { apiVersion: '2024-09-30.acacia', typescript: true });
 export class PaymentService {
-    async createIntent(ticketTier: TicketTier, eventId: number, userId: number) {
+    async createIntent(ticketTier: TicketTier, eventId: number, userId: string) {
         const event = await Event.findByPk(ticketTier?.eventId)
 
         let account;
