@@ -398,5 +398,5 @@ export async function performStripeWebhook(req: Request, res: Response) {
         console.log(`Unhandled event type ${evt.type}.`);
     }
   
-    res.send();
+    res.sendStatus(200);
 }
