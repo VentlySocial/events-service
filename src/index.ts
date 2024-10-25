@@ -10,11 +10,12 @@ import stripeRoutes from './routes/stripeRoutes';
 import contactsRoutes from './routes/contactsRoutes';
 import paymentRoutes from './routes/paymentRoutes';
 import sequelize from './config/db';
+import { performStripeWebhook } from './controllers/stripeController';
 const app = express();
+
+app.post('/payments/stripe/webhook', express.raw({ type: 'application/json' }), performStripeWebhook);
+
 app.use(bodyParser.json());
-
-
-
 eventsRoutes(app);
 currenciesRoutes(app);
 healthcheckRoutes(app);
