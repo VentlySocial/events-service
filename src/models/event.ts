@@ -259,11 +259,30 @@ export async function translateEvent(event: Event, userId?: string) {
   }
 }
 
+export async function translateSimpleEvent(event: Event) {
 
-export async function translateEvents(events: Event[], userId?: string) {
+  const category = await categoryService.getCategory(event.categoryId);
+  const rsvpCount = await rsvpService.getRsvpCount(event.id);
+
+  return {
+    id: event.uuid,
+    name: event.name,
+    shortUrl: event.shortUrl,
+    photoId: event.photoId,
+    photoBlurhash: event.photoBlurhash,
+    categoryName: category?.label ?? "General",
+    categoryEmoji: category?.emoji ?? "",
+    start: event.start,
+    rsvps: rsvpCount,
+    location: event.location,
+  }
+}
+
+
+export async function translateEvents(events: Event[]) {
 
   return await Promise.all(events.map(async (event) => {
-  return (await translateEvent(event, userId)) 
+    return (await translateSimpleEvent(event)) 
   }));
 
 }

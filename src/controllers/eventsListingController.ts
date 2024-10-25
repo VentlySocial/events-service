@@ -82,7 +82,7 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
 
         if(events && events.length > 0) {
             const filteredEvents = events.filter((event): event is Event => event !== null);
-            res.status(200).json(await translateEvents(filteredEvents, req.user?.uuid));
+            res.status(200).json(await translateEvents(filteredEvents));
         } else {
             res.status(200).json([]);
         }   
@@ -100,7 +100,7 @@ export const getPublicEventsForUser = async (req: AuthenticatedRequest, res: Res
         const limit = queryString.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
         const offset = queryString.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
         const events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, false, true, uuid);
-        res.status(200).json(await Promise.all(events.map(async (event) => await translateEvent(event, req.user?.uuid))));
+        res.status(200).json(await translateEvents(events));
     } catch (error: any) {
         console.error(error);
         res.status(400).json({ message: error.message });
@@ -114,8 +114,9 @@ export const getPublicEventsForOrganization = async (req: AuthenticatedRequest, 
         const limit = queryString.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
         const offset = queryString.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
         const events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, false, true, undefined, uuid);
-        res.status(200).json(await Promise.all(events.map(async (event) => await translateEvent(event, req.user?.uuid))));
+        res.status(200).json(await translateEvents(events));
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
