@@ -7,8 +7,10 @@ import { Event } from '../models/event';
 export class EventCohostService {
 
     private cohostCache = new LRUCache<number, EventCohost[]>({
-        max: 1000, // Adjust this value based on your needs
-        ttl: 1000 * 60 * 5 // 5 minutes TTL
+        max: 1000, // Adjust this value based on your need
+    });
+    private userCohostCache = new LRUCache<{eventId: number, userId: string}, boolean>({
+        max: 10000
     });
 
     async getCohostsFromCache(eventId: number): Promise<EventCohost[] | undefined> {
@@ -24,6 +26,10 @@ export class EventCohostService {
     }
 
     async isUserCohost(eventId: number, userId: string): Promise<boolean> {
+        const cachedResult = this.userCohostCache.get({eventId: eventId, userId: userId});
+        if (cachedResult) {
+            return cachedResult;
+        }
         const event = await Event.findByPk(eventId);
         if (event?.userId! === userId) {
             return true;
@@ -35,12 +41,14 @@ export class EventCohostService {
         });
 
         if (cohost) {
+            this.userCohostCache.set({eventId: eventId, userId: userId}, true);
             return true;
         }
 
         const userOrganizationIds = await userService.getUserOrganizationIds(userId);
 
         if (userOrganizationIds.includes(event?.organizationId!)) {
+            this.userCohostCache.set({eventId: eventId, userId: userId}, true);
             return true;
         }
 
@@ -49,9 +57,11 @@ export class EventCohostService {
         });
 
         if (organizationCohost) {
+            this.userCohostCache.set({eventId: eventId, userId: userId}, true);
             return true;
         }
 
+        this.userCohostCache.set({eventId: eventId, userId: userId}, false);
         return false;
     }
 
@@ -63,6 +73,9 @@ export class EventCohostService {
                 organizationId
             });
             await this.invalidateCohostCache(eventId);
+            if (userId) {
+                this.userCohostCache.delete({eventId: eventId, userId: userId});
+            }
             return cohost;
         } catch (error: any) {
             throw new Error(error.message);
@@ -93,6 +106,9 @@ export class EventCohostService {
             }
             await cohost.destroy();
             await this.invalidateCohostCache(cohost.eventId);
+            if (cohost.userId) {
+                this.userCohostCache.delete({eventId: cohost.eventId, userId: cohost.userId});
+            }
         } catch (error: any) {
             throw new Error(error.message);
         }

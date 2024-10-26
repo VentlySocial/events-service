@@ -32,3 +32,26 @@ VALUES (
   NOW()
 );
 			
+INSERT INTO `events-service`.`categories` (`label`, `emoji`)
+VALUES ('concert', ':ticket:'),
+('entertainment', ':black_joker:'),
+('fitness', ':weight_lifter:'),
+('food', ':hamburger:'),
+('networking', ':briefcase:'),
+('nightlife', ':clinking_glasses:'),
+('social', ':call_me_hand:'),
+('bars', ':beers:'),
+('rooftop', ':night_with_stars:'),
+('motorsport', ':racing_motorcycle:'),
+('automotive', ':car:'),
+('watersports', ':speedboat:'),
+('hiking', ':snow_capped_mountain:'),
+('winter sports', ':skier:'),
+('pets', ':feet:'),
+('festivities', ':tada:'),
+('cards', ':spades:'),
+('finance', ':moneybag:'),
+('tech', ':male-technologist:'),
+('creator', ':camera_with_flash:'),
+('dinners', ':knife_fork_plate:'),
+('governmental', ':classical_building:')

@@ -44,6 +44,38 @@ export class CitiesController {
     }
   }
 
+  async isWithinCity(req: Request, res: Response) {
+    try {
+      const queryStringParser = new QueryStringParser(req.query);
+      const latitude = queryStringParser.getAs('latitude', QueryValueType.NUMBER);
+      const longitude = queryStringParser.getAs('longitude', QueryValueType.NUMBER);
+
+      if (!latitude || !longitude) {
+        return res.status(400).json({ error: 'Latitude and longitude are required' });
+      }
+
+      const point = {
+        type: 'Point',
+        coordinates: [longitude, latitude]
+      } as Point;
+
+      const city = await citiesService.getCityByLocation(point);
+      if (city)
+      {
+        res.status(200).json({cityId: city.id});
+      }
+      else
+      {
+        res.status(404).json({error: 'Not within a supported city.'});
+      }
+      
+    } catch (error) {
+      console.error('Error in isWithinCity:', error);
+      res.status(500).json({ error: 'Failed to check if location is within city' });
+    }
+  }
+
+  
   async getCity(req: Request, res: Response) {
     try {
 
@@ -119,6 +151,7 @@ export class CitiesController {
         }
       });
     } catch (error) {
+      console.error(error);
       res.status(500).json({ error: 'Failed to retrieve cities' });
     }
   }

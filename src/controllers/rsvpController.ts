@@ -6,7 +6,10 @@ import { eventService } from '../services/eventService';
 import { RSVPStatus } from '../models/rsvp';
 import { RSVPType } from '../models/event';
 import { ticketTierService } from '../services/ticketTierService';
-
+import userService from '../services/userService';
+import { transformToSimpleUser } from '../models/user';
+import { notificationsService, VentlyNotificationActionType } from '../services/notificationsService';
+import { NewRsvpRequestNotification, NotificationQueueEntry, NotificationQueueEntryTypes } from '../models/notificationQueueEntry';
 export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const eventUuid = req.params.uuid;
     const userUuid = req.user!.uuid;
@@ -32,28 +35,53 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
             if (!Object.values(RSVPStatus).includes(status)) {
                 return res.status(400).json({ message: 'Invalid RSVP status' });
             }
-            
-            if (status === RSVPStatus.GOING && !ttId) {
-                return res.status(400).json({ message: 'Ticket tier is required for GOING status' });
-            }
-            
+        
             await rsvpService.rsvp(eventId, userUuid, status, ttId, stripeTransactionId);
+
+
+            const notification: NotificationQueueEntry = {
+                type: NotificationQueueEntryTypes.USER_RSVP,
+                notification: {
+                    eventId: eventUuid,
+                    userId: userUuid,
+                    name: req.user!.firstName + " " + req.user!.lastName
+                }
+            };
+            notificationsService.createNotificationQueueEntry(notification);
+
             res.status(200).json({ message: 'RSVP successful' });
         } else if (event.rsvpType === RSVPType.REQUEST_TO_JOIN) {
             const newRsvpRequest = await rsvpRequestService.createRsvpRequest(eventId, userUuid);
+
+            const notification: NotificationQueueEntry = {
+                type: NotificationQueueEntryTypes.NEW_RSVP_REQUEST,
+                notification: {
+                    eventId: eventUuid,
+                    userId: userUuid,
+                    name: req.user!.firstName + " " + req.user!.lastName
+                }
+            };
+            notificationsService.createNotificationQueueEntry(notification);
+
             res.status(201).json(newRsvpRequest);
         }
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };
 
 export const getRsvpsByEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { eventId } = req.params;
+    const eventId  = req.params.uuid;
     try {
-        const rsvps = await rsvpService.getRsvps(eventId);
-        res.status(200).json(rsvps);
+        const rsvps = await rsvpService.getRsvps(await eventService.getEventIdByUuid(eventId));
+        const response = await Promise.all(rsvps.map(async (rsvp) => {
+            const user = await userService.getUser(rsvp.userId);
+            return transformToSimpleUser(user);
+        }));
+        res.status(200).json(response);
     } catch (error: any) {
+        console.error(error);
         res.status(400).json({ message: error.message });
     }
 };  

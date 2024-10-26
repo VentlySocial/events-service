@@ -1,10 +1,9 @@
 export interface NewTicketTier {
-    uuid?: string,
-    name: string,
-    description: string,
-    price: number,
-    label: string,
-    currencyId: number,
-    ticketLimit: number,
-    expires: Date
+    label: string;
+    name: string;
+    description: string;
+    price: number;
+    currencyId: number;
+    quantity: number;
+    expiresAt?: Date;
 }
