@@ -1,10 +1,15 @@
 import { Model, DataTypes, Sequelize } from 'sequelize';
 import { Category } from './category';
-import { TicketTier } from './ticketTiers';
+import { TicketTier, transformTicketTier } from './ticketTiers';
 import { rsvpService } from '../services/rsvpService';
 import sequelize from '../config/db';
 import { ShortUrlEncoder } from '../utils/shortUrls';
 import { Point } from './point';
+import { EventCohost } from './eventCohost';
+import eventCohostService from '../services/eventCohostService';
+import { transformCohost } from './eventCohost';
+import { ticketTierService } from '../services/ticketTierService';
+import { categoryService } from '../services/categoryService';
 
 export enum EventVisibility {
   PUBLIC = 0,
@@ -39,7 +44,7 @@ export class Event extends Model {
   public eventInvitationTypeId!: EVENT_INVITATION_TYPE;
   public visibility!: EventVisibility;
   public rsvpType!: RSVPType;
-  public categoryId!: Category;
+  public categoryId!: number;
 }
 
 Event.init({
@@ -144,8 +149,19 @@ Event.init({
 });
 
 export async function translateEvent(event: Event, userId?: string) {
+
+
+  const rsvpCount = await rsvpService.getRsvpCount(event.id);
+  var rsvpPhotos: {photoId: string | undefined, photoBlurhash: string | undefined}[] = [];
+  if (rsvpCount > 0) {
+    rsvpPhotos = await rsvpService.getRandomUserRsvpPhotos(event.id);
+  }
+
+  const category = await categoryService.getCategory(event.categoryId);
+
+
   if (userId) {
-    return {
+    const evt = {
       id: event.uuid,
       shortUrl: event.shortUrl,
       userId: event.userId,
@@ -159,16 +175,42 @@ export async function translateEvent(event: Event, userId?: string) {
       eventInvitationTypeId: event.eventInvitationTypeId,
       start: event.start,
       end: event.end,
+      isHost: (await eventCohostService.isUserCohost(event.id, userId)),
       visibility: event.visibility,
       language: event.language,
       categoryId: event.categoryId,
-      rsvp: await rsvpService.getRsvpCount(event.id),
-      hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId)
+      categoryEmoji: category?.emoji ?? "",
+      categoryName: category?.label ?? "General",
+      lowestPrice: "",
+      hasUserRsvpd: await rsvpService.hasUserRsvpd(event.id, userId),
+      rsvp: rsvpCount,
+      hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
+        return transformCohost(cohost)
+      })),
+      rsvpPhotos: rsvpPhotos,
+      ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
+        return await transformTicketTier(ticketTier)
+      })),
+      rsvpType: event.rsvpType
     };
+
+    var lowest = -1;
+
+    for (const ticketTier of evt.ticketTiers) {
+      if (ticketTier && ticketTier.price) {
+        if (lowest === -1 || ticketTier.price < lowest) {
+          lowest = ticketTier.price;
+        }
+      }
+    }
+
+    evt.lowestPrice = lowest > 0? `$${lowest.toFixed(2)}` : "Free";
+
+    return evt;
 
   } else {
 
-    return {
+    const evt = {
       id: event.uuid,
       shortUrl: event.shortUrl,
       userId: event.userId,
@@ -182,25 +224,71 @@ export async function translateEvent(event: Event, userId?: string) {
       start: event.start,
       end: event.end,
       eventInvitationTypeId: event.eventInvitationTypeId,
+      isHost: false,
       visibility: event.visibility,
       language: event.language,
       categoryId: event.categoryId,
-      rsvp: await rsvpService.getRsvpCount(event.id),
+      categoryEmoji: category?.emoji ?? "",
+      categoryName: category?.label ?? "General",
+      lowestPrice: "",
+      hasUserRsvpd: false,
+      rsvp: rsvpCount,
+      hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
+        return transformCohost(cohost)
+      })),
+      rsvpPhotos: rsvpPhotos,
+      ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
+        return await transformTicketTier(ticketTier)
+      })),
+      rsvpType: event.rsvpType
     };
+
+    var lowest = -1;
+
+    for (const ticketTier of evt.ticketTiers) {
+      if (ticketTier && ticketTier.price) {
+        if (lowest === -1 || ticketTier.price < lowest) {
+          lowest = ticketTier.price;
+        }
+      }
+    }
+
+    evt.lowestPrice = lowest > 0? `$${lowest.toFixed(2)}` : "Free";
+
+    return evt;
+  }
+}
+
+export async function translateSimpleEvent(event: Event) {
+
+  const category = await categoryService.getCategory(event.categoryId);
+  const rsvpCount = await rsvpService.getRsvpCount(event.id);
+
+  return {
+    id: event.uuid,
+    name: event.name,
+    shortUrl: event.shortUrl,
+    photoId: event.photoId,
+    photoBlurhash: event.photoBlurhash,
+    categoryName: category?.label ?? "General",
+    categoryEmoji: category?.emoji ?? "",
+    start: event.start,
+    rsvps: rsvpCount,
+    location: event.location,
   }
 }
 
 
-export async function translateEvents(events: Event[], userId?: string) {
+export async function translateEvents(events: Event[]) {
 
   return await Promise.all(events.map(async (event) => {
-  return (await translateEvent(event, userId)) 
+    return (await translateSimpleEvent(event)) 
   }));
 
 }
 
 export async function getShortUrl(eventId: number) {
-  const shortUrl = ShortUrlEncoder.encode(eventId + 100000);
+  const shortUrl = ShortUrlEncoder.encode(eventId);
   return shortUrl;
 }
 

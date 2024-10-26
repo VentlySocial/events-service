@@ -1,14 +1,14 @@
 # Fetching the minified node image on apline linux
 FROM node:slim
 # Declaring env
-ENV NODE_ENV production
-# Setting up the work directory
-WORKDIR /api
+ENV NODE_ENV=production
+ENV env=production
+
 # Copying all the files in our project
-COPY api .
+COPY . .
 # Installing dependencies
 RUN npm install
 # Starting our application
-CMD [ "node", "index.js" ]
+CMD [ "npm", "start" ]
 # Exposing server port
 EXPOSE 3001

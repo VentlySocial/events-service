@@ -1,0 +1,47 @@
+import { Organization } from '../models/organization';
+import sequelize from '../config/db';
+import { LRUCache } from 'lru-cache';
+import axios from 'axios';
+import services from '../config/services';
+import systemAuthToken from '../utils/systemAuthToken';
+import { SimpleOrganization } from '../models/simpleOrganization';
+
+export class OrganizationService {
+    private orgCache: LRUCache<string, SimpleOrganization>;
+
+    constructor() {
+        this.orgCache = new LRUCache<string, SimpleOrganization>({ max: 10000, ttl: 1000 * 60 * 1 });
+    }
+
+    async getOrganization(uuid: string): Promise<SimpleOrganization | null> {
+        try {
+        const cachedOrg = this.orgCache.get(uuid);
+        if (cachedOrg) {
+            return cachedOrg;
+        }
+
+        const response = await axios.get(`${services.userDataServiceUrl}/internal/organizations/${uuid}`, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+        if (!response || !response.data) {
+            return null;
+        }
+
+        if (response.data) {
+            const organization = response.data;
+            this.orgCache.set(uuid, organization);
+            return organization;
+        }
+
+        return null;
+        } catch (error) {
+            console.error('Error fetching organization:', error);
+            return null;
+        }
+    }
+    
+}
+
+export const organizationService = new OrganizationService();
