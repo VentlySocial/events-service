@@ -272,7 +272,7 @@ async function _getStripeAccount(userId: string) {
                 business_profile: {
                     name: "Vently",
                     mcc: "7999",
-                    url: "https://www.dev.ventlyapp.com/p/" + userId,
+                    url: "https://" + config.webdomain + "/p/" + userId,
                 },
 
                 capabilities: {
@@ -328,7 +328,7 @@ async function _getStripeAccountForOrganization(organizationId: string) {
                 },
                 business_type: "company",
                 business_profile: {
-                    url: "https://www.dev.ventlyapp.com/communities/" + organizationId,
+                    url: "https://" + config.webdomain + "/communities/" + organizationId,
                 },
 
                 capabilities: {
