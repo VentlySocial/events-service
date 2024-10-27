@@ -1,14 +1,27 @@
-# Fetching the minified node image on apline linux
-FROM node:slim
-# Declaring env
+FROM node:slim AS build
+
+WORKDIR /app
+
+COPY package*.json .
+
+RUN npm install
+
+COPY . .
+
+RUN npm run build
+
+FROM node:slim AS production
+
 ENV NODE_ENV=production
 ENV env=production
 
-# Copying all the files in our project
-COPY . .
-# Installing dependencies
-RUN npm install
-# Starting our application
-CMD [ "npm", "start" ]
-# Exposing server port
+WORKDIR /app
+COPY package*.json .
+
+RUN npm install --only=production
+
+COPY --from=build /app/dist ./dist
+
+CMD [ "node", "dist/index.js" ]
+
 EXPOSE 3001
