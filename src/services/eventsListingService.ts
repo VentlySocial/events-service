@@ -26,7 +26,7 @@ export class EventsListingService {
                 },
                 limit: limit,
                 offset: offset,
-                order: [['start', 'DESC']]
+                order: [['start', 'ASC']]
             });
             return events;
         } catch (error: any) {
