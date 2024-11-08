@@ -10,6 +10,7 @@ import userService from '../services/userService';
 import { transformToSimpleUser } from '../models/user';
 import { notificationsService, VentlyNotificationActionType } from '../services/notificationsService';
 import { NewRsvpRequestNotification, NotificationQueueEntry, NotificationQueueEntryTypes } from '../models/notificationQueueEntry';
+import { organizationService } from '../services/organizationService';
 export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const eventUuid = req.params.uuid;
     const userUuid = req.user!.uuid;
@@ -30,6 +31,15 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
         if (!event) {
             return res.status(404).json({ message: 'Event not found' });
         }
+
+        if (event.organizationId) {
+            await organizationService.followOrganization(userUuid, event.organizationId);
+        }
+
+        if (event.userId) {
+            await userService.followUser(userUuid, event.userId);
+        }
+
         
         if (event.rsvpType === RSVPType.OPEN) {
             if (!Object.values(RSVPStatus).includes(status)) {
