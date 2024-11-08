@@ -88,6 +88,16 @@ class UserService {
         }
     }
 
+    async followUser(userId: string, userToFollowId: string) {
+        await axios.post(`${services.userDataServiceUrl}/internal/users/${userToFollowId}/followers`, {
+            followerId: userId
+        }, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+    }
+
     async cacheUsers(uuids: string[]) {
 
         const cachedUsers: { [key: string]: User } = {};
