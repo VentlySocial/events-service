@@ -6,10 +6,18 @@ import { NewEvent } from '../models/newEvent';
 import { EventCreatedNotification, NotificationQueueEntryTypes, NotificationQueueEntry } from '../models/notificationQueueEntry';
 import { notificationsService } from '../services/notificationsService';
 import { ShortUrlEncoder } from '../utils/shortUrls';
+import { citiesService } from '../services/citiesService';
+
 
 export const createEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
         const newEvent = req.body as NewEvent;
+
+        const closestCity = await citiesService.getCityByLocation(newEvent.location);
+        if (closestCity) {
+            newEvent.cityId = closestCity.uuid;
+        }
+
         const createdEvent = await eventService.createEvent(newEvent, req.user!.uuid);
 
         const userUuid = req.user?.uuid;

@@ -12,6 +12,7 @@ import { ticketTierService } from '../services/ticketTierService';
 import { categoryService } from '../services/categoryService';
 import userService from '../services/userService';
 import { organizationService } from '../services/organizationService';
+import { citiesService } from '../services/citiesService';
 
 export enum EventVisibility {
   PUBLIC = 0,
@@ -160,13 +161,14 @@ export async function translateEvent(event: Event, userId?: string) {
   }
 
   const category = await categoryService.getCategory(event.categoryId);
-
+  const city = await citiesService.getCityById(event.cityId);
 
   if (userId) {
     const evt = {
       id: event.uuid,
       shortUrl: event.shortUrl,
       userId: event.userId,
+      cityId: city?.uuid,
       organizationId: event.organizationId,
       name: event.name,
       location: event.location,
@@ -216,6 +218,7 @@ export async function translateEvent(event: Event, userId?: string) {
       id: event.uuid,
       shortUrl: event.shortUrl,
       userId: event.userId,
+      cityId: city?.uuid,
       organizationId: event.organizationId,
       name: event.name,
       location: event.location,
