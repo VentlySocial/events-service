@@ -73,9 +73,10 @@ export const removeInvite = async (req: AuthenticatedRequest, res: Response, nex
 };
 
 export const respondToCohostInvite = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { inviteId, response } = req.body;
+    const { uuid } = req.params;
+    const { status } = req.body;
     try {
-        await eventCohostInviteService.respondToInvite(parseInt(inviteId), response);
+        await eventCohostInviteService.respondToInvite(uuid, req.user!.uuid, status == 'accepted');
         res.status(200).json({ message: 'Invite response updated successfully' });
     } catch (error: any) {
         console.error(error);
