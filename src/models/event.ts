@@ -10,6 +10,8 @@ import eventCohostService from '../services/eventCohostService';
 import { transformCohost } from './eventCohost';
 import { ticketTierService } from '../services/ticketTierService';
 import { categoryService } from '../services/categoryService';
+import userService from '../services/userService';
+import { organizationService } from '../services/organizationService';
 
 export enum EventVisibility {
   PUBLIC = 0,
@@ -263,6 +265,8 @@ export async function translateSimpleEvent(event: Event) {
 
   const category = await categoryService.getCategory(event.categoryId);
   const rsvpCount = await rsvpService.getRsvpCount(event.id);
+  const host = event.userId ? await userService.getUser(event.userId) : null;
+  const organization = event.organizationId ? await organizationService.getOrganization(event.organizationId) : null;
 
   return {
     id: event.uuid,
@@ -270,6 +274,8 @@ export async function translateSimpleEvent(event: Event) {
     shortUrl: event.shortUrl,
     photoId: event.photoId,
     photoBlurhash: event.photoBlurhash,
+    hostPhotoId: host && host.profilePhotoId ? host.profilePhotoId : organization && organization.profilePhotoId ? organization.profilePhotoId : null,
+    hostPhotoBlurhash: host && host.profilePhotoBlurhash ? host.profilePhotoBlurhash : organization && organization.profilePhotoBlurhash ? organization.profilePhotoBlurhash : null,
     categoryName: category?.label ?? "General",
     categoryEmoji: category?.emoji ?? "",
     start: event.start,
