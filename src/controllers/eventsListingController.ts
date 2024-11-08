@@ -70,12 +70,12 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
         let events: Event[] 
 
         if (hosting) {
-            events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, past === true ? PastEventFilter.PAST : PastEventFilter.ALL, false, req.user?.uuid);
+            events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, past === true ? PastEventFilter.PAST : PastEventFilter.FUTURE, false, req.user?.uuid);
         }
         else if (attending) {
             events = await eventsListingService.getEventsUserRSVPedTo(req.user!.uuid, limit, offset, past, keyword, categoryId, cityId);
         } else if (organizationId) {
-            events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, past === true ? PastEventFilter.PAST : PastEventFilter.ALL, false, undefined, organizationId);
+            events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, past === true ? PastEventFilter.PAST : PastEventFilter.FUTURE, false, undefined, organizationId);
         } else {
             events = await eventsListingService.getPublicEvents(limit, offset, past, keyword, categoryId, cityId, latitude, longitude, radius);
         }
