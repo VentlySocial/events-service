@@ -41,6 +41,16 @@ export class OrganizationService {
             return null;
         }
     }
+
+    async followOrganization(userId: string, organizationId: string) {
+        await axios.post(`${services.userDataServiceUrl}/internal/organizations/${organizationId}/followers`, {
+            userId: userId
+        }, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+    }
     
 }
 
