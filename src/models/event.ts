@@ -10,6 +10,9 @@ import eventCohostService from '../services/eventCohostService';
 import { transformCohost } from './eventCohost';
 import { ticketTierService } from '../services/ticketTierService';
 import { categoryService } from '../services/categoryService';
+import userService from '../services/userService';
+import { organizationService } from '../services/organizationService';
+import { citiesService } from '../services/citiesService';
 
 export enum EventVisibility {
   PUBLIC = 0,
@@ -158,13 +161,14 @@ export async function translateEvent(event: Event, userId?: string) {
   }
 
   const category = await categoryService.getCategory(event.categoryId);
-
+  const city = await citiesService.getCityById(event.cityId);
 
   if (userId) {
     const evt = {
       id: event.uuid,
       shortUrl: event.shortUrl,
       userId: event.userId,
+      cityId: city?.uuid,
       organizationId: event.organizationId,
       name: event.name,
       location: event.location,
@@ -214,6 +218,7 @@ export async function translateEvent(event: Event, userId?: string) {
       id: event.uuid,
       shortUrl: event.shortUrl,
       userId: event.userId,
+      cityId: city?.uuid,
       organizationId: event.organizationId,
       name: event.name,
       location: event.location,
@@ -263,6 +268,8 @@ export async function translateSimpleEvent(event: Event) {
 
   const category = await categoryService.getCategory(event.categoryId);
   const rsvpCount = await rsvpService.getRsvpCount(event.id);
+  const host = event.userId ? await userService.getUser(event.userId) : null;
+  const organization = event.organizationId ? await organizationService.getOrganization(event.organizationId) : null;
 
   return {
     id: event.uuid,
@@ -270,6 +277,8 @@ export async function translateSimpleEvent(event: Event) {
     shortUrl: event.shortUrl,
     photoId: event.photoId,
     photoBlurhash: event.photoBlurhash,
+    hostPhotoId: organization && organization.profilePhotoId ? organization.profilePhotoId : host && host.profilePhotoId ? host.profilePhotoId : null,
+    hostPhotoBlurhash: organization && organization.profilePhotoBlurhash ? organization.profilePhotoBlurhash : host && host.profilePhotoBlurhash ? host.profilePhotoBlurhash : null,
     categoryName: category?.label ?? "General",
     categoryEmoji: category?.emoji ?? "",
     start: event.start,

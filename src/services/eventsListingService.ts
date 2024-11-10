@@ -4,6 +4,12 @@ import { EventCohost } from '../models/eventCohost';
 import userService from './userService';
 import sequelize from '../config/db';
 
+export enum PastEventFilter {
+    PAST = "past",
+    FUTURE = "future",
+    ALL = "all"
+}
+
 export class EventsListingService {
 
     async getPublicEvents(limit: number, offset: number, past: boolean, keyword?: string, categoryId?: number, cityId?: number, latitude?: number, longitude?: number, radius?: number) {
@@ -97,7 +103,9 @@ export class EventsListingService {
         }
     }
 
-    async getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit: number, offset: number, past: boolean, publicOnly: boolean, userId?: string, organizationId?: string) {
+
+
+    async getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit: number, offset: number, past: PastEventFilter, publicOnly: boolean, userId?: string, organizationId?: string) {
         try {
 
             if (!userId && !organizationId) {
@@ -114,7 +122,7 @@ export class EventsListingService {
 
             let eventIdsCohostOrganization: any[] = []
             let eventIdsCreatedByUser: any[] = []
-
+            let eventIdsCreatedByOrganization: any[] = []
             if (userId) {
                 const userOrganizationIds = await userService.getUserOrganizationIds(userId);
                 
@@ -139,12 +147,20 @@ export class EventsListingService {
 
                     }
                 });
+            } else if (organizationId) {
+                eventIdsCreatedByOrganization = await Event.findAll({
+                    attributes: ['id'],
+                    where: {
+                        organizationId: organizationId
+                    }
+                });
             }
 
             const allEventIds = [
                 ...eventIdsCohostUser.map(e => e.eventId),
                 ...eventIdsCohostOrganization.map(e => e.eventId),
-                ...eventIdsCreatedByUser.map(e => e.id)
+                ...eventIdsCreatedByUser.map(e => e.id),
+                ...eventIdsCreatedByOrganization.map(e => e.id)
             ];
 
             const uniqueSortedEventIds = [...new Set(allEventIds)].sort((a, b) => a - b);
@@ -152,7 +168,7 @@ export class EventsListingService {
             const events = await Event.findAll({
                 where: {
                     id: uniqueSortedEventIds,
-                    ...(past ? { end: { [Op.lte]: new Date() } } : { end: { [Op.gte]: new Date() } }),
+                    ...(past === PastEventFilter.PAST ? { end: { [Op.lte]: new Date() } } : past === PastEventFilter.FUTURE ? { end: { [Op.gte]: new Date() } } : {}),
                     ...(publicOnly ? { visibility: 0 } : {})
                 },
                 limit: limit,

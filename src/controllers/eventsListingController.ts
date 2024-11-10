@@ -1,6 +1,6 @@
 import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from '../middlewares/auth';
-import { eventsListingService, EventsListingService } from '../services/eventsListingService';
+import { eventsListingService, EventsListingService, PastEventFilter } from '../services/eventsListingService';
 import Event, { translateEvent, translateEvents } from '../models/event';
 import { citiesService } from '../services/citiesService';
 import { QueryStringParser, QueryValueType } from '../utils/queryStringParser';
@@ -70,12 +70,12 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
         let events: Event[] 
 
         if (hosting) {
-            events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, past, false, req.user?.uuid);
+            events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, past === true ? PastEventFilter.PAST : PastEventFilter.FUTURE, false, req.user?.uuid);
         }
         else if (attending) {
             events = await eventsListingService.getEventsUserRSVPedTo(req.user!.uuid, limit, offset, past, keyword, categoryId, cityId);
         } else if (organizationId) {
-            events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, past, false, undefined, organizationId);
+            events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, past === true ? PastEventFilter.PAST : PastEventFilter.FUTURE, false, undefined, organizationId);
         } else {
             events = await eventsListingService.getPublicEvents(limit, offset, past, keyword, categoryId, cityId, latitude, longitude, radius);
         }
@@ -99,7 +99,7 @@ export const getPublicEventsForUser = async (req: AuthenticatedRequest, res: Res
         const queryString = new QueryStringParser(req.query);
         const limit = queryString.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
         const offset = queryString.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
-        const events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, false, true, uuid);
+        const events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, PastEventFilter.ALL, true, uuid);
         res.status(200).json(await translateEvents(events));
     } catch (error: any) {
         console.error(error);
@@ -113,7 +113,7 @@ export const getPublicEventsForOrganization = async (req: AuthenticatedRequest, 
         const queryString = new QueryStringParser(req.query);
         const limit = queryString.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
         const offset = queryString.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
-        const events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, false, true, undefined, uuid);
+        const events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, PastEventFilter.ALL, true, undefined, uuid);
         res.status(200).json(await translateEvents(events));
     } catch (error: any) {
         console.error(error);
