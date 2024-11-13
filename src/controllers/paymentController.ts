@@ -29,7 +29,7 @@ export async function createIntent(req: AuthenticatedRequest, res: Response) {
 
         const clientSecret = await paymentsService.createIntent(ticketTier, eventId, userId)
 
-        res.status(200).json({ client_secret: clientSecret });
+        res.status(200).json({ client_secret: clientSecret, price: ticketTier.price });
     } catch (error) {
         console.error(
             "An error occurred when calling the Stripe API to create a payment intent",

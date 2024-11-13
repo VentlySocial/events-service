@@ -7,6 +7,20 @@ import TicketTier from "../models/ticketTiers";
 
 const stripe = new Stripe(config.stripeApiKey, { apiVersion: '2024-09-30.acacia', typescript: true });
 export class PaymentService {
+
+    calculatePrice(baseAmount: number) {
+        const baseTicketAmount = Math.round(baseAmount * 100);
+        const feeAmount = Math.round(baseTicketAmount * 0.05) + 1;
+        const totalAmount = baseTicketAmount + feeAmount;
+
+        return {
+            baseTicketAmount,
+            feeAmount,
+            totalAmount
+        };
+    }
+
+    
     async createIntent(ticketTier: TicketTier, eventId: number, userId: string) {
         const event = await Event.findByPk(ticketTier?.eventId)
 
@@ -26,14 +40,13 @@ export class PaymentService {
             throw new Error('Invalid ticket tier')
         }
         
-        const baseTicketAmount = Math.round(ticketTier.price * 100);
-        const feeAmount = Math.round(baseTicketAmount * 0.05) + 1; // 7% of the base ticket price
-        const totalAmount = baseTicketAmount + feeAmount;
+        const { baseTicketAmount, feeAmount, totalAmount } = this.calculatePrice(ticketTier.price);
 
         const paymentIntent = await stripe.paymentIntents.create({
             amount: totalAmount,
             currency: 'usd',
             application_fee_amount: feeAmount,
+            payment_method_options: { card: { request_three_d_secure: 'automatic' } },
             transfer_data: {
                 destination: account.stripeAccountId,
             },
