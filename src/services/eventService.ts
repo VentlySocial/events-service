@@ -95,18 +95,18 @@ export class EventService {
                 if(await userService.isOwnerOfOrganization(userId, eventData.organizationId)) {
                     await EventCohost.create({
                         eventId: newEvent.id,
-                        organizationId: userId,
+                        organizationId: eventData.organizationId,
                     })
                 } else {
                     throw new Error('Not organization owner!')
                 }
 
-            } else {
-                await EventCohost.create({
-                    eventId: newEvent.id,
-                    userId: userId,
-                })
             }
+
+            await EventCohost.create({
+                eventId: newEvent.id,
+                userId: userId,
+            })
 
             for (const ticketTier of eventData.ticketTiers) {
                 await TicketTier.create({
