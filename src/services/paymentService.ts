@@ -27,7 +27,7 @@ export class PaymentService {
         }
         
         const baseTicketAmount = Math.round(ticketTier.price * 100);
-        const feeAmount = Math.round(baseTicketAmount * 0.07); // 7% of the base ticket price
+        const feeAmount = Math.round(baseTicketAmount * 0.05) + 1; // 7% of the base ticket price
         const totalAmount = baseTicketAmount + feeAmount;
 
         const paymentIntent = await stripe.paymentIntents.create({
