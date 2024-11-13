@@ -1,6 +1,6 @@
 import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from '../middlewares/auth';
-import { eventsListingService, EventsListingService, PastEventFilter } from '../services/eventsListingService';
+import { eventsListingService, EventsListingService, MaxDateFilter, PastEventFilter } from '../services/eventsListingService';
 import Event, { translateEvent, translateEvents } from '../models/event';
 import { citiesService } from '../services/citiesService';
 import { QueryStringParser, QueryValueType } from '../utils/queryStringParser';
@@ -32,6 +32,15 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
         const longitude = queryString.getAsOrUndefined<number>('longitude', QueryValueType.NUMBER);
         const organizationId = queryString.getAsOrUndefined<string>('organizationId', QueryValueType.STRING);
         const radius = queryString.getAsOrUndefined<number>('radius', QueryValueType.NUMBER);
+        const maxDate = queryString.getAsOrUndefined<string>('maxDate', QueryValueType.STRING) as MaxDateFilter | undefined;
+
+        if (maxDate && past) {
+            throw new Error('Max date is not permitted when filtering by past');
+        }
+
+        if (maxDate && (hosting || attending || organizationId)) {
+            throw new Error('Max date is not permitted when filtering by hosting, attending, or organization ID');
+        }
 
         if (latitude && (!longitude || !radius)) {
             throw new Error('Longitude and radius are required when latitude is provided');
@@ -77,7 +86,7 @@ export const getEvents = async (req: AuthenticatedRequest, res: Response, next: 
         } else if (organizationId) {
             events = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(limit, offset, past === true ? PastEventFilter.PAST : PastEventFilter.FUTURE, false, undefined, organizationId);
         } else {
-            events = await eventsListingService.getPublicEvents(limit, offset, past, keyword, categoryId, cityId, latitude, longitude, radius);
+            events = await eventsListingService.getPublicEvents(limit, offset, past, keyword, categoryId, cityId, latitude, longitude, radius, maxDate);
         }
 
         if(events && events.length > 0) {
