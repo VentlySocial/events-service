@@ -32,12 +32,16 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
             return res.status(404).json({ message: 'Event not found' });
         }
 
+        try {
         if (event.organizationId) {
             await organizationService.followOrganization(userUuid, event.organizationId);
         }
 
         if (event.userId) {
             await userService.followUser(userUuid, event.userId);
+        }
+        } catch (error: any) {
+            console.error(error);
         }
 
         
@@ -73,7 +77,7 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
             };
             notificationsService.createNotificationQueueEntry(notification);
 
-            res.status(201).json(newRsvpRequest);
+            res.status(200).json(newRsvpRequest);
         }
     } catch (error: any) {
         console.error(error);
