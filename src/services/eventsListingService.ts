@@ -10,14 +10,39 @@ export enum PastEventFilter {
     ALL = "all"
 }
 
+export enum MaxDateFilter {
+    NONE = "none",
+    TODAY = "today",
+    TOMORROW = "tomorrow",
+    WEEK = "week",
+    MONTH = "month"
+}
+
 export class EventsListingService {
 
-    async getPublicEvents(limit: number, offset: number, past: boolean, keyword?: string, categoryId?: number, cityId?: number, latitude?: number, longitude?: number, radius?: number) {
+    async getPublicEvents(limit: number, offset: number, past: boolean, keyword?: string, categoryId?: number, cityId?: number, latitude?: number, longitude?: number, radius?: number, maxDate?: MaxDateFilter) {
         try {
             const events = await Event.findAll({
                 where: {
                     visibility: EventVisibility.PUBLIC,
                     ...(past ? { end: { [Op.lte]: new Date() } } : { end: { [Op.gte]: new Date() } }),
+                    ...(maxDate === MaxDateFilter.TODAY ? {
+                        start: {
+                            [Op.lte]: sequelize.fn('DATE_ADD', sequelize.fn('CURDATE'), sequelize.literal('INTERVAL 1 DAY'))
+                        }
+                    } : maxDate === MaxDateFilter.TOMORROW ? {
+                        start: {
+                            [Op.lte]: sequelize.fn('DATE_ADD', sequelize.fn('CURDATE'), sequelize.literal('INTERVAL 1 DAY'))
+                        }
+                    } : maxDate === MaxDateFilter.WEEK ? {
+                        start: {
+                            [Op.lte]: sequelize.fn('DATE_ADD', sequelize.fn('CURDATE'), sequelize.literal('INTERVAL 7 DAY')) 
+                        }
+                    } : maxDate === MaxDateFilter.MONTH ? {
+                        start: {
+                            [Op.lte]: sequelize.fn('DATE_ADD', sequelize.fn('CURDATE'), sequelize.literal('INTERVAL 1 MONTH'))
+                        }
+                    } : {}),
                     ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}),
                     ...(categoryId ? { categoryId: categoryId } : {}),
                     ...(cityId ? { cityId: cityId } : {}),
