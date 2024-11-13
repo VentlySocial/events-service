@@ -28,11 +28,11 @@ export class EventsListingService {
                     ...(past ? { end: { [Op.lte]: new Date() } } : { end: { [Op.gte]: new Date() } }),
                     ...(maxDate === MaxDateFilter.TODAY ? {
                         start: {
-                            [Op.lte]: sequelize.fn('DATE_ADD', sequelize.fn('CURDATE'), sequelize.literal('INTERVAL 1 DAY'))
+                            [Op.lte]: sequelize.fn('DATE_ADD', sequelize.fn('CURDATE'), sequelize.literal('INTERVAL 2 DAY'))
                         }
                     } : maxDate === MaxDateFilter.TOMORROW ? {
                         start: {
-                            [Op.lte]: sequelize.fn('DATE_ADD', sequelize.fn('CURDATE'), sequelize.literal('INTERVAL 1 DAY'))
+                            [Op.lte]: sequelize.fn('DATE_ADD', sequelize.fn('CURDATE'), sequelize.literal('INTERVAL 3 DAY'))
                         }
                     } : maxDate === MaxDateFilter.WEEK ? {
                         start: {
