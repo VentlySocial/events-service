@@ -12,6 +12,7 @@ export class User {
   public isConfirmed!: boolean;
   public isActive!: boolean;
   public isAdmin!: boolean;
+  public roles?: number[];
 }
 
 export function transformToSimpleUser(user: User) : SimpleUser {

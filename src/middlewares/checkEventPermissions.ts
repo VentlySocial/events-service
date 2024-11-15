@@ -17,9 +17,15 @@ export const checkCohostPermission = async (req: AuthenticatedRequest, res: Resp
             return res.status(401).json({ message: 'Unauthorized' });
         }
 
+        if (req.roles && req.roles.includes(1)) {
+            return next();
+        }
+
         if (await eventCohostService.isUserCohost(eventId, userId)) {
             return next();
         }
+
+
 
         return res.status(403).json({ message: 'Unauthorized' });
     } catch (error) {
