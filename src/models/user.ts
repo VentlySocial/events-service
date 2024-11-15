@@ -10,7 +10,8 @@ export class User {
   public profilePhotoId?: string;
   public profilePhotoBlurhash?: string;
   public isConfirmed!: boolean;
-  public isActive!: boolean
+  public isActive!: boolean;
+  public isAdmin!: boolean;
 }
 
 export function transformToSimpleUser(user: User) : SimpleUser {
