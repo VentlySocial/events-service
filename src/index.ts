@@ -18,6 +18,8 @@ const app = express();
 
 app.post('/payments/stripe/webhook', express.raw({ type: 'application/json' }), performStripeWebhook);
 
+app.use(bodyParser.json());
+
 eventsRoutes(app);
 currenciesRoutes(app);
 healthcheckRoutes(app);
@@ -29,7 +31,7 @@ paymentRoutes(app);
 
 Sentry.setupExpressErrorHandler(app);
 
-app.use(bodyParser.json());
+
 
 // Start the server
 app.listen(config.port, async () => {
