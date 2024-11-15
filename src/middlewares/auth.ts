@@ -9,6 +9,7 @@ import { User } from '../models/user';
 export interface AuthenticatedRequest extends Request {
   user?: User;
   token?: string
+  roles?: number[]
 }
 
 export const authenticate = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
@@ -48,7 +49,11 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
         if (!user) {
           throw new Error();
         }
-    
+        if (typeof decoded === 'object' && 'roles' in decoded) {
+          req.roles = decoded.roles as number[];
+        } else {
+          req.roles = [];
+        }
         req.user = user;
         req.token = token;
         next();

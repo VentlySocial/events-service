@@ -35,6 +35,11 @@ export class EventCohostService {
             return true;
         }
 
+        const user = await userService.getUser(userId);
+        if (user.roles?.includes(1)) {
+            return true;
+        }
+
         // Check if the user is a cohost
         const cohost = await EventCohost.findOne({
             where: { eventId, userId }
