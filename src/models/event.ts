@@ -290,9 +290,18 @@ export async function translateSimpleEvent(event: Event) {
 
 export async function translateEvents(events: Event[]) {
 
-  return await Promise.all(events.map(async (event) => {
+  const evts = await Promise.all(events.map(async (event) => {
     return (await translateSimpleEvent(event)) 
   }));
+
+  return evts.sort((a, b) => {
+    // First sort by rsvps in descending order
+    if (b.rsvps !== a.rsvps) {
+      return b.rsvps - a.rsvps;
+    }
+    // If rsvps are equal, sort by start date in ascending order
+    return new Date(a.start).getTime() - new Date(b.start).getTime();
+  });
 
 }
 
