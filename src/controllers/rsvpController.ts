@@ -11,6 +11,7 @@ import { transformToSimpleUser } from '../models/user';
 import { notificationsService, VentlyNotificationActionType } from '../services/notificationsService';
 import { NewRsvpRequestNotification, NotificationQueueEntry, NotificationQueueEntryTypes } from '../models/notificationQueueEntry';
 import { organizationService } from '../services/organizationService';
+import { QueryStringParser, QueryValueType } from '../utils/queryStringParser';
 export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const eventUuid = req.params.uuid;
     const userUuid = req.user!.uuid;
@@ -87,9 +88,12 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
 
 export const getRsvpsByEvent = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const eventId  = req.params.uuid;
+    const query = new QueryStringParser(req.query);
+    const limit = query.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
+    const offset = query.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
     try {
         const rsvps = await rsvpService.getRsvps(await eventService.getEventIdByUuid(eventId));
-        const response = await Promise.all(rsvps.map(async (rsvp) => {
+        const response = await Promise.all(rsvps.slice(offset, offset + limit).map(async (rsvp) => {
             const user = await userService.getUser(rsvp.userId);
             return transformToSimpleUser(user);
         }));
