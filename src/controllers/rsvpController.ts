@@ -93,9 +93,16 @@ export const getRsvpsByEvent = async (req: AuthenticatedRequest, res: Response, 
     const offset = query.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
     try {
         const rsvps = await rsvpService.getRsvps(await eventService.getEventIdByUuid(eventId));
+
+        const followingStatuses = await userService.getBatchFollowingStatus(req.user!.uuid, rsvps.map(rsvp => rsvp.userId));
+
         const response = await Promise.all(rsvps.slice(offset, offset + limit).map(async (rsvp) => {
             const user = await userService.getUser(rsvp.userId);
-            return transformToSimpleUser(user);
+            const transformedUser = transformToSimpleUser(user);
+            return {
+                ...transformedUser,
+                isFollowing: followingStatuses.find(status => status.id === rsvp.userId)?.isFollowing
+            };
         }));
         res.status(200).json(response);
     } catch (error: any) {
