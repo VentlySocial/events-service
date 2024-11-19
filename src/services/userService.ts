@@ -120,6 +120,15 @@ class UserService {
             users.map(user => { this.userCache.set(user.uuid, user); });
         }
     }
+
+    async getBatchFollowingStatus(userId: string, uuids: string[]) : Promise<{ id: string, isFollowing: boolean }[]> {
+        const response = await axios.post(`${services.userDataServiceUrl}/internal/followers`, { userId, uuids }, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+        return response.data;
+    }
 }
 
 const userService = new UserService();
