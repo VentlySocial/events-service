@@ -51,7 +51,11 @@ export const removeCohost = async (req: AuthenticatedRequest, res: Response, nex
 };
 
 export const createInvite = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { eventId, userId } = req.body;
+    const { uuid } = req.params;
+
+    const eventId = await eventService.getEventIdByUuid(uuid);
+
+    const { userId } = req.body;
     try {
         const invite = await eventCohostInviteService.createInvite(eventId, userId);
         res.status(201).json(invite);
