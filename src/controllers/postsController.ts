@@ -165,7 +165,7 @@ export class PostsController {
         Number(limit) || 10,
         Number(offset) || 0
       );
-      res.json(translatePosts(posts));
+      res.json(await translatePosts(posts));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Failed to retrieve posts' });
