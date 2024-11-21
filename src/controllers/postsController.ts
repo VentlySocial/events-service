@@ -7,6 +7,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { citiesService } from '../services/citiesService';
 import { eventService } from '../services/eventService';
 import { QueryStringParser, QueryValueType } from '../utils/queryStringParser';
+import { organizationService } from '../services/organizationService';
 
 export class PostsController {
   async createCityPost(req: AuthenticatedRequest, res: Response) {
@@ -89,11 +90,50 @@ export class PostsController {
   }
 
   async createOrganizationPost(req: AuthenticatedRequest, res: Response) {
+    try {
+      const organizationUuid = req.params.uuid;
+      const org = await organizationService.getOrganization(organizationUuid);
+      if (!org) {
+        return res.status(404).json({ error: 'Organization not found' });
+      }
+      const city = await citiesService.getCityByUuid(org.cityId!);
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
 
+      const newPost: NewPost = req.body;
+
+      const post: Partial<Post> = { text: newPost.text, userId: req.user!.uuid, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: city.id, postedOn: new Date(), postTypeId: 1, uuid: uuidv4(), parentId: null, organizationId: organizationUuid };
+
+      const createdPost = await postsService.createPost(post);
+      if (createdPost) {
+        res.status(201).json(await translatePost(createdPost, req.user?.uuid));
+      } else {
+        res.status(404).json({ error: 'Post not found' });
+      }
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Failed to create post' });
+    }
   }
 
   async getPostsByOrganization(req: AuthenticatedRequest, res: Response) {
+    try {
+      const organizationUuid = req.params.uuid;
+      const queryString = new QueryStringParser(req.query);
+      const limit = queryString.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
+      const offset = queryString.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
 
+      const posts = await postsService.getPostsByOrganization(
+        organizationUuid,
+        limit,
+        offset
+      );
+      res.json(await translatePosts(posts, req.user?.uuid));
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Failed to retrieve posts' });
+    }
   }
 
   async getPostById(req: AuthenticatedRequest, res: Response) {
