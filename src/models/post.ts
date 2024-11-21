@@ -16,7 +16,7 @@ export class Post extends Model {
     public postTypeId!: number;
     public eventId?: number | null;
     public cityId!: number;
-    public organizationId?: number | null;
+    public organizationId?: string | null;
 }
 
 Post.init({
@@ -70,7 +70,7 @@ Post.init({
         allowNull: false
     },
     organizationId: {
-        type: DataTypes.INTEGER.UNSIGNED,
+        type: DataTypes.STRING,
         allowNull: true
     }
 }, {
@@ -112,9 +112,9 @@ export async function translatePost(post: Post): Promise<any> {
             photoId: post.photoId,
             photoBlurHash: post.photoBlurHash,
             postTypeId: post.postTypeId,
-            eventId: post.uuid,
+            eventId: post.eventId,
             eventName: eventName,
-            cityId: post.uuid,
+            cityId: post.cityId,
             cityName: city?.name,
             hasLikedPost: await postsService.hasLikedPost(post.id, post.userId),
             likeCount: await postsService.getPostLikeCount(post.id),
