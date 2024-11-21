@@ -4,6 +4,7 @@ import { eventService } from '../services/eventService';
 import { citiesService } from '../services/citiesService';
 import { postsService } from '../services/postsService';
 import sequelize from '../config/db';
+import eventCohostService from '../services/eventCohostService';
 export class Post extends Model {
     public id!: number;
     public parentId?: number | null;
@@ -93,10 +94,12 @@ export async function translatePost(post: Post, userId?: string): Promise<any> {
     const city = await citiesService.getCityById(post.cityId);
 
     let eventName = "";
+    let highlight = false;
     if (post.eventId) {
         const event = await eventService.getEvent(post.eventId);
         if (event) {
             eventName = event.name;
+            highlight = await eventCohostService.isUserCohost(post.eventId, post.userId);
         }
     }
 
@@ -118,6 +121,7 @@ export async function translatePost(post: Post, userId?: string): Promise<any> {
             cityName: city?.name,
             hasLikedPost: userId ? await postsService.hasLikedPost(post.id, userId) : false,
             likeCount: await postsService.getPostLikeCount(post.id),
+            highlight: highlight
         };
     } else {
         return {
@@ -137,7 +141,8 @@ export async function translatePost(post: Post, userId?: string): Promise<any> {
             cityName: city?.name,
             hasLikedPost: userId ? await postsService.hasLikedPost(post.id, userId) : false,
             likeCount: await postsService.getPostLikeCount(post.id),
-            commentCount: await postsService.getChildPostCount(post.id)
+            commentCount: await postsService.getChildPostCount(post.id),
+            highlight: highlight
         };
     }
 }
