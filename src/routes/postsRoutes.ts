@@ -5,8 +5,8 @@ import authenticate, { optionalAuthenticate } from '../middlewares/auth';
 export default function (app: Express) {
     app.get('/posts/:uuid', optionalAuthenticate, postsController.getPostById);
     app.delete('/posts/:uuid', authenticate, postsController.deletePost);
-    app.get('/city/:uuid/posts', optionalAuthenticate, postsController.getPostsByCity);
-    app.post('/city/:uuid/posts', authenticate, postsController.createCityPost);
+    app.get('/cities/:uuid/posts', optionalAuthenticate, postsController.getPostsByCity);
+    app.post('/cities/:uuid/posts', authenticate, postsController.createCityPost);
     app.get('/events/:uuid/posts', optionalAuthenticate, postsController.getPostsByEvent);
     app.post('/events/:uuid/posts', authenticate, postsController.createEventPost);
     app.get('/organizations/:uuid/posts', optionalAuthenticate, postsController.getPostsByOrganization);

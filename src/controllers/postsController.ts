@@ -185,8 +185,8 @@ export class PostsController {
 
       const posts = await postsService.getPostsByCity(
         city.id,
-        Number(limit) || 10,
-        Number(offset) || 0
+        limit,
+        offset
       );
       res.json(translatePosts(posts, req.user?.uuid));
     } catch (error) {
