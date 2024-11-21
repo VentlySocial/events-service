@@ -208,6 +208,15 @@ export class PostsService {
             order: [['postedOn', 'DESC']]
         });
     }
+
+    async getPostsByOrganization(organizationId: string, limit: number = 10, offset: number = 0): Promise<Post[]> {
+        return await Post.findAll({
+            where: { organizationId, parentId: null },
+            limit,
+            offset,
+            order: [['postedOn', 'DESC']]
+        });
+    }
 }
 
 export const postsService = new PostsService();
