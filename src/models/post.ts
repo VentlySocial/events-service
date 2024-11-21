@@ -4,6 +4,7 @@ import { eventService } from '../services/eventService';
 import { citiesService } from '../services/citiesService';
 import { postsService } from '../services/postsService';
 import sequelize from '../config/db';
+import eventCohostService from '../services/eventCohostService';
 export class Post extends Model {
     public id!: number;
     public parentId?: number | null;
@@ -16,7 +17,7 @@ export class Post extends Model {
     public postTypeId!: number;
     public eventId?: number | null;
     public cityId!: number;
-    public organizationId?: number | null;
+    public organizationId?: string | null;
 }
 
 Post.init({
@@ -70,7 +71,7 @@ Post.init({
         allowNull: false
     },
     organizationId: {
-        type: DataTypes.INTEGER.UNSIGNED,
+        type: DataTypes.STRING,
         allowNull: true
     }
 }, {
@@ -78,25 +79,27 @@ Post.init({
     tableName: 'posts'
 });
 
-export async function translatePosts(posts: Post[]): Promise<any[]> {
+export async function translatePosts(posts: Post[], userId?: string): Promise<any[]> {
 
     let uuids = posts.map(post => post.uuid);
     uuids = Array.from(new Set(uuids));
     userService.cacheUsers(uuids);
 
-    return await Promise.all(posts.map(post => translatePost(post)));
+    return await Promise.all(posts.map(post => translatePost(post, userId)));
 }
 
-export async function translatePost(post: Post): Promise<any> {
+export async function translatePost(post: Post, userId?: string): Promise<any> {
 
     const poster = await userService.getUser(post.userId);
     const city = await citiesService.getCityById(post.cityId);
 
     let eventName = "";
+    let highlight = false;
     if (post.eventId) {
         const event = await eventService.getEvent(post.eventId);
         if (event) {
             eventName = event.name;
+            highlight = await eventCohostService.isUserCohost(post.eventId, post.userId);
         }
     }
 
@@ -112,12 +115,13 @@ export async function translatePost(post: Post): Promise<any> {
             photoId: post.photoId,
             photoBlurHash: post.photoBlurHash,
             postTypeId: post.postTypeId,
-            eventId: post.uuid,
+            eventId: post.eventId,
             eventName: eventName,
-            cityId: post.uuid,
+            cityId: post.cityId,
             cityName: city?.name,
-            hasLikedPost: await postsService.hasLikedPost(post.id, post.userId),
+            hasLikedPost: userId ? await postsService.hasLikedPost(post.id, userId) : false,
             likeCount: await postsService.getPostLikeCount(post.id),
+            highlight: highlight
         };
     } else {
         return {
@@ -135,9 +139,10 @@ export async function translatePost(post: Post): Promise<any> {
             eventName: eventName,
             cityId: post.uuid,
             cityName: city?.name,
-            hasLikedPost: await postsService.hasLikedPost(post.id, post.userId),
+            hasLikedPost: userId ? await postsService.hasLikedPost(post.id, userId) : false,
             likeCount: await postsService.getPostLikeCount(post.id),
-            commentCount: await postsService.getChildPostCount(post.id)
+            commentCount: await postsService.getChildPostCount(post.id),
+            highlight: highlight
         };
     }
 }
