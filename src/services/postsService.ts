@@ -8,6 +8,17 @@ export class PostsService {
     private childPostCountCache: { [key: number]: number } = {};
     private hasLikedPostCache: { [key: string]: boolean } = {};
 
+    private postIdCache: { [key: string]: number} = {};
+
+    async getPostIdForUuid(uuid: string): Promise<number> {
+        if (this.postIdCache[uuid] !== undefined) {
+            return this.postIdCache[uuid];
+        }
+        const post = await this.getPostByUuid(uuid);
+        this.postIdCache[uuid] = post!.id;
+        return post!.id;
+    }
+
     async hasLikedPost(postId: number, userId: string): Promise<boolean> {
         const cacheKey = `${postId}-${userId}`;
         if (this.hasLikedPostCache[cacheKey] !== undefined) {
@@ -79,6 +90,13 @@ export class PostsService {
     }
 
     async createPost(postData: Partial<Post>): Promise<Post> {
+
+        if (postData.parentId){
+            if (this.childPostCountCache[postData.parentId]){
+                delete this.childPostCountCache[postData.parentId];
+            }
+        }
+
         return await Post.create(postData);
     }
 
@@ -104,7 +122,7 @@ export class PostsService {
 
     async getPostsByUserId(userId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
         return await Post.findAll({
-            where: { userId },
+            where: { userId, parentId: null },
             limit,
             offset,
             order: [['postedOn', 'DESC']]
@@ -113,7 +131,7 @@ export class PostsService {
 
     async getPostsByEventId(eventId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
         return await Post.findAll({
-            where: { eventId },
+            where: { eventId, parentId: null },
             limit,
             offset,
             order: [['postedOn', 'DESC']]
@@ -125,7 +143,8 @@ export class PostsService {
             where: {
                 text: {
                     [Op.like]: `%${query}%`
-                }
+                },
+                parentId: null
             },
             limit,
             offset,
@@ -137,7 +156,7 @@ export class PostsService {
 
     async getPostsByCity(cityId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
         return await Post.findAll({
-            where: { cityId },
+            where: { cityId, parentId: null },
             limit,
             offset,
             order: [['postedOn', 'DESC']]
@@ -160,7 +179,8 @@ export class PostsService {
                 cityId,
                 text: {
                     [Op.like]: `%${query}%`
-                }
+                },
+                parentId: null
             },
             limit,
             offset,
@@ -170,7 +190,10 @@ export class PostsService {
 
     async getPostsByEvent(eventId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
         return await Post.findAll({
-            where: { eventId },
+            where: { 
+                eventId,
+                parentId: null 
+            },
             limit,
             offset,
             order: [['postedOn', 'DESC']]
@@ -179,7 +202,16 @@ export class PostsService {
 
     async getPostsByUser(userId: string, limit: number = 10, offset: number = 0): Promise<Post[]> {
         return await Post.findAll({
-            where: { userId },
+            where: { userId, parentId: null },
+            limit,
+            offset,
+            order: [['postedOn', 'DESC']]
+        });
+    }
+
+    async getPostsByOrganization(organizationId: string, limit: number = 10, offset: number = 0): Promise<Post[]> {
+        return await Post.findAll({
+            where: { organizationId, parentId: null },
             limit,
             offset,
             order: [['postedOn', 'DESC']]
