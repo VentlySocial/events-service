@@ -74,7 +74,7 @@ export class PostsController {
 
       const newPost: NewPost = req.body;
 
-      const post = new Post({ text: newPost.text, userId: req.user!.id, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: parentPost.cityId, postedOn: new Date(), postTypeId: 2, uuid: uuidv4(), parentId: parentPost.id, eventId: parentPost.eventId, organizationId: parentPost.organizationId });
+      const post: Partial<Post> = { text: newPost.text, userId: req.user!.uuid, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: parentPost.cityId, postedOn: new Date(), postTypeId: 2, uuid: uuidv4(), parentId: parentPost.id, eventId: parentPost.eventId, organizationId: parentPost.organizationId };
 
       const createdPost = await postsService.createPost(post);
       if (createdPost) {
