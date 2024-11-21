@@ -8,6 +8,17 @@ export class PostsService {
     private childPostCountCache: { [key: number]: number } = {};
     private hasLikedPostCache: { [key: string]: boolean } = {};
 
+    private postIdCache: { [key: string]: number} = {};
+
+    async getPostIdForUuid(uuid: string): Promise<number> {
+        if (this.postIdCache[uuid] !== undefined) {
+            return this.postIdCache[uuid];
+        }
+        const post = await this.getPostByUuid(uuid);
+        this.postIdCache[uuid] = post!.id;
+        return post!.id;
+    }
+
     async hasLikedPost(postId: number, userId: string): Promise<boolean> {
         const cacheKey = `${postId}-${userId}`;
         if (this.hasLikedPostCache[cacheKey] !== undefined) {

@@ -78,16 +78,16 @@ Post.init({
     tableName: 'posts'
 });
 
-export async function translatePosts(posts: Post[]): Promise<any[]> {
+export async function translatePosts(posts: Post[], userId?: string): Promise<any[]> {
 
     let uuids = posts.map(post => post.uuid);
     uuids = Array.from(new Set(uuids));
     userService.cacheUsers(uuids);
 
-    return await Promise.all(posts.map(post => translatePost(post)));
+    return await Promise.all(posts.map(post => translatePost(post, userId)));
 }
 
-export async function translatePost(post: Post): Promise<any> {
+export async function translatePost(post: Post, userId?: string): Promise<any> {
 
     const poster = await userService.getUser(post.userId);
     const city = await citiesService.getCityById(post.cityId);
@@ -116,7 +116,7 @@ export async function translatePost(post: Post): Promise<any> {
             eventName: eventName,
             cityId: post.cityId,
             cityName: city?.name,
-            hasLikedPost: await postsService.hasLikedPost(post.id, post.userId),
+            hasLikedPost: userId ? await postsService.hasLikedPost(post.id, userId) : false,
             likeCount: await postsService.getPostLikeCount(post.id),
         };
     } else {
@@ -135,7 +135,7 @@ export async function translatePost(post: Post): Promise<any> {
             eventName: eventName,
             cityId: post.uuid,
             cityName: city?.name,
-            hasLikedPost: await postsService.hasLikedPost(post.id, post.userId),
+            hasLikedPost: userId ? await postsService.hasLikedPost(post.id, userId) : false,
             likeCount: await postsService.getPostLikeCount(post.id),
             commentCount: await postsService.getChildPostCount(post.id)
         };
