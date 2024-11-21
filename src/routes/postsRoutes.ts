@@ -1,20 +1,21 @@
 import express, { Express } from 'express';
 import { postsController } from '../controllers/postsController';
+import authenticate, { optionalAuthenticate } from '../middlewares/auth';
 
 export default function (app: Express) {
-    app.get('/posts/:uuid', postsController.getPostById);
-    app.delete('/posts/:uuid', postsController.deletePost);
-    app.get('/city/:uuid/posts', postsController.getPostsByCity);
-    app.post('/city/:uuid/posts', postsController.createCityPost);
-    app.get('/events/:uuid/posts', postsController.getPostsByEvent);
-    app.post('/events/:uuid/posts', postsController.createEventPost);
-    app.get('/organizations/:uuid/posts', postsController.getPostsByOrganization);
-    app.post('/organizations/:uuid/posts', postsController.createOrganizationPost);
-    app.get('/users/:uuid/posts', postsController.getPostsByUser);
-    app.get('/posts/:uuid', postsController.getPostById);
-    app.get('/posts/:uuid/comments', postsController.getPostComments);
-    app.post('/posts/:uuid/likes', postsController.likePost);
-    app.delete('/posts/:uuid/likes', postsController.unlikePost);
-    app.post('/posts/:uuid/comments', postsController.createPostComment);
+    app.get('/posts/:uuid', optionalAuthenticate, postsController.getPostById);
+    app.delete('/posts/:uuid', authenticate, postsController.deletePost);
+    app.get('/city/:uuid/posts', optionalAuthenticate, postsController.getPostsByCity);
+    app.post('/city/:uuid/posts', authenticate, postsController.createCityPost);
+    app.get('/events/:uuid/posts', optionalAuthenticate, postsController.getPostsByEvent);
+    app.post('/events/:uuid/posts', authenticate, postsController.createEventPost);
+    app.get('/organizations/:uuid/posts', optionalAuthenticate, postsController.getPostsByOrganization);
+    app.post('/organizations/:uuid/posts', authenticate, postsController.createOrganizationPost);
+    app.get('/users/:uuid/posts', optionalAuthenticate, postsController.getPostsByUser);
+    app.get('/posts/:uuid', optionalAuthenticate, postsController.getPostById);
+    app.get('/posts/:uuid/comments', optionalAuthenticate, postsController.getPostComments);
+    app.post('/posts/:uuid/likes', authenticate, postsController.likePost);
+    app.delete('/posts/:uuid/likes', authenticate, postsController.unlikePost);
+    app.post('/posts/:uuid/comments', authenticate, postsController.createPostComment);
 
 }
