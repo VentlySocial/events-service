@@ -188,7 +188,7 @@ export class PostsController {
         limit,
         offset
       );
-      res.json(translatePosts(posts, req.user?.uuid));
+      res.json(await translatePosts(posts, req.user?.uuid));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Failed to retrieve posts' });
