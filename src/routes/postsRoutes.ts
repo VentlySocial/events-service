@@ -7,6 +7,7 @@ export default function (app: Express) {
     app.delete('/posts/:uuid', authenticate, postsController.deletePost);
     app.get('/cities/:uuid/posts', optionalAuthenticate, postsController.getPostsByCity);
     app.post('/cities/:uuid/posts', authenticate, postsController.createCityPost);
+    app.get('/cities/:uuid/posts/trending', authenticate, postsController.getTrendingPostsByCity);
     app.get('/events/:uuid/posts', optionalAuthenticate, postsController.getPostsByEvent);
     app.post('/events/:uuid/posts', authenticate, postsController.createEventPost);
     app.get('/organizations/:uuid/posts', optionalAuthenticate, postsController.getPostsByOrganization);

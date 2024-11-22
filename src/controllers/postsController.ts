@@ -281,6 +281,30 @@ export class PostsController {
       res.status(500).json({ error: 'Failed to retrieve comments' });
     }
   }
+
+  async getTrendingPostsByCity(req: AuthenticatedRequest, res: Response) {
+    try {
+      const queryString = new QueryStringParser(req.query);
+      const limit = queryString.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
+      const offset = queryString.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
+      const cityUuid = req.params.uuid;
+
+      const city = await citiesService.getCityByUuid(cityUuid);
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
+
+      const posts = await postsService.getTrendingPostsByCity(
+        city.id,
+        limit,
+        offset
+      );
+      res.json(await translatePosts(posts, req.user?.uuid));
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Failed to retrieve posts' });
+    }
+  }
 }
 
 export const postsController = new PostsController();
