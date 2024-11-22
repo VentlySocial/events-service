@@ -10,7 +10,7 @@ export class PaymentService {
 
     calculatePrice(baseAmount: number) {
         const baseTicketAmount = Math.round(baseAmount * 100);
-        const feeAmount = Math.round(baseTicketAmount * 0.05);
+        const feeAmount = Math.round(baseTicketAmount * 0.055) + 100;
         const totalAmount = baseTicketAmount + feeAmount;
 
         return {
