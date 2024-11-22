@@ -1,6 +1,7 @@
 import { Post } from '../models/post';
-import { Op } from 'sequelize';
+import { Op, QueryTypes } from 'sequelize';
 import { PostLike } from '../models/postLike';
+import sequelize from '../config/db';
 
 export class PostsService {
 
@@ -160,6 +161,32 @@ export class PostsService {
             limit,
             offset,
             order: [['postedOn', 'DESC']]
+        });
+    }
+
+    async getTrendingPostsByCity(cityId: number, limit: number = 10, offset: number = 0): Promise<Post[]> {
+        const query = `
+            SELECT p.id 
+            FROM posts p
+            LEFT JOIN (
+                SELECT parentId, COUNT(*) as comment_count 
+                FROM posts 
+                WHERE parentId IS NOT NULL
+                GROUP BY parentId
+            ) comments ON p.id = comments.parentId
+            WHERE p.cityId = :cityId AND p.parentId IS NULL
+            ORDER BY COALESCE(comments.comment_count, 0) DESC 
+            LIMIT :limit OFFSET :offset
+        `
+        const ids = await sequelize.query(query, {
+            replacements: { cityId, limit, offset },
+            type: QueryTypes.SELECT
+        });
+
+        return await Post.findAll({
+            where: { id: { [Op.in]: ids.map((id: any) => id.id) } },
+            limit,
+            offset
         });
     }
 
