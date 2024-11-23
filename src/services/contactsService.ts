@@ -19,6 +19,7 @@ class ContactsService {
                 id: evt.uuid,
                 name: evt.name,
                 attendees: await Promise.all((await rsvpService.getRsvps(evt.id)).map(async (rsvp) => {
+                    console.log(rsvp.userId)
                     const user = await userService.getUser(rsvp.userId);
                     return transformToSimpleUser(user);
                 }))
