@@ -4,7 +4,7 @@ import { normalizePhoneNumber } from '../utils/phoneNumber';
 import userService from './userService';
 
 export class InvitationService {
-    async createInvitationByEmailAndPhoneNumber(eventId: number, inviterId: string, phoneNumber?: string, email?: string, firstName?: string, lastName?: string) {
+    async createInvitationByEmailAndPhoneNumber(eventId: number, inviterId: string, phoneNumber?: string, firstName?: string, lastName?: string, email?: string) {
         try {
             let invitee: User | null = null;
             if (phoneNumber) {
