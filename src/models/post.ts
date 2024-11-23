@@ -103,11 +103,13 @@ export async function translatePost(post: Post, userId?: string): Promise<any> {
     }
 
     let eventName = "";
+    let eventUuid = "";
     let highlight = false;
     if (post.eventId) {
         const event = await eventService.getEvent(post.eventId);
         if (event) {
             eventName = event.name;
+            eventUuid = event.uuid;
             highlight = await eventCohostService.isUserCohost(post.eventId, post.userId);
         }
     }
@@ -124,9 +126,9 @@ export async function translatePost(post: Post, userId?: string): Promise<any> {
             photoId: post.photoId,
             photoBlurHash: post.photoBlurHash,
             postTypeId: post.postTypeId,
-            eventId: post.eventId,
+            eventId: eventUuid,
             eventName: eventName,
-            cityId: post.cityId,
+            cityId: city?.uuid,
             cityName: city?.name,
             hasLikedPost: userId ? await postsService.hasLikedPost(post.id, userId) : false,
             likeCount: await postsService.getPostLikeCount(post.id),
@@ -146,9 +148,9 @@ export async function translatePost(post: Post, userId?: string): Promise<any> {
             photoId: post.photoId,
             photoBlurHash: post.photoBlurHash,
             postTypeId: post.postTypeId,
-            eventId: post.eventId,
+            eventId: eventUuid,
             eventName: eventName,
-            cityId: post.cityId,
+            cityId: city?.uuid,
             cityName: city?.name,
             hasLikedPost: userId ? await postsService.hasLikedPost(post.id, userId) : false,
             likeCount: await postsService.getPostLikeCount(post.id),
