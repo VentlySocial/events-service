@@ -2,12 +2,13 @@ import { Post } from '../models/post';
 import { Op, QueryTypes } from 'sequelize';
 import { PostLike } from '../models/postLike';
 import sequelize from '../config/db';
+import { LRUCache } from 'lru-cache';
 
 export class PostsService {
 
-    private postLikeCountCache: { [key: number]: number } = {};
-    private childPostCountCache: { [key: number]: number } = {};
-    private hasLikedPostCache: { [key: string]: boolean } = {};
+    private postLikeCountCache: LRUCache<number, number> = new LRUCache({ max: 100000 });
+    //private childPostCountCache: LRUCache<number, number> = new LRUCache({ max: 100000 });
+    private hasLikedPostCache: LRUCache<string, boolean> = new LRUCache({ max: 100000 });
 
     private postIdCache: { [key: string]: number} = {};
 
@@ -22,8 +23,8 @@ export class PostsService {
 
     async hasLikedPost(postId: number, userId: string): Promise<boolean> {
         const cacheKey = `${postId}-${userId}`;
-        if (this.hasLikedPostCache[cacheKey] !== undefined) {
-            return this.hasLikedPostCache[cacheKey];
+        if (this.hasLikedPostCache.get(cacheKey)) {
+            return this.hasLikedPostCache.get(cacheKey) as boolean;
         }
 
         try {
@@ -31,7 +32,7 @@ export class PostsService {
                 where: { postId, userId }
             });
             const result = postLike !== null;
-            this.hasLikedPostCache[cacheKey] = result;
+            this.hasLikedPostCache.set(cacheKey, result);
             return result;
         } catch (error: any) {
             throw new Error(`Error checking if post is liked: ${error.message}`);
@@ -40,15 +41,16 @@ export class PostsService {
 
 
     async getPostLikeCount(postId: number): Promise<number> {
-        if (this.postLikeCountCache[postId]) {
-            return this.postLikeCountCache[postId];
+        const cachedCount = this.postLikeCountCache.get(postId);
+        if (cachedCount) {
+            return cachedCount;
         }
 
         try {
             const count = await PostLike.count({
                 where: { postId }
             });
-            this.postLikeCountCache[postId] = count;
+            this.postLikeCountCache.set(postId, count);
             return count;
         } catch (error: any) {
             throw new Error(`Error fetching like count: ${error.message}`);
@@ -59,8 +61,8 @@ export class PostsService {
         try {
             const postLike = await PostLike.create({ postId, userId });
             // Invalidate the cache for the post like count
-            delete this.postLikeCountCache[postId];
-            delete this.hasLikedPostCache[`${postId}-${userId}`];
+            this.postLikeCountCache.delete(postId);
+            this.hasLikedPostCache.delete(`${postId}-${userId}`);
             return this.getPostLikeCount(postId);
         } catch (error: any) {
             throw new Error(`Error liking post: ${error.message}`);
@@ -73,8 +75,8 @@ export class PostsService {
                 where: { postId, userId }
             });
             // Invalidate the cache for the post like count
-            delete this.postLikeCountCache[postId];
-            delete this.hasLikedPostCache[`${postId}-${userId}`];
+            this.postLikeCountCache.delete(postId);
+            this.hasLikedPostCache.delete(`${postId}-${userId}`);
             return this.getPostLikeCount(postId);
         } catch (error: any) {
             throw new Error(`Error unliking post: ${error.message}`);
@@ -92,11 +94,9 @@ export class PostsService {
 
     async createPost(postData: Partial<Post>): Promise<Post> {
 
-        if (postData.parentId){
-            if (this.childPostCountCache[postData.parentId]){
-                delete this.childPostCountCache[postData.parentId];
-            }
-        }
+        //if (postData.parentId){
+       //     this.childPostCountCache.delete(postData.parentId);
+        //}
 
         return await Post.create(postData);
     }
@@ -191,12 +191,15 @@ export class PostsService {
     }
 
     async getChildPostCount(postId: number): Promise<number> {
-        if (this.childPostCountCache[postId] !== undefined) {
-            return this.childPostCountCache[postId];
-        }
+
+       // const cachedCount = this.childPostCountCache.get(postId);
+
+        //if (cachedCount) {
+        //    return cachedCount;
+     //   }
 
         const count = await Post.count({ where: { parentId: postId } });
-        this.childPostCountCache[postId] = count;
+        //this.childPostCountCache.set(postId, count);
         return count;
     }
 

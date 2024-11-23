@@ -54,12 +54,9 @@ class UserService {
 
     async getUserByPhoneNumber(phoneNumber: string): Promise<User> {
         const normalizedPhoneNumber = normalizePhoneNumber(phoneNumber);
-        const response = await axios.get(`${services.userDataServiceUrl}/internal/users`, {
+        const response = await axios.get(`${services.userDataServiceUrl}/internal/users?phoneNumber=${normalizedPhoneNumber}`, {
             headers: {
                 Authorization: `Bearer ` + systemAuthToken
-            },
-            params: {
-                phoneNumber: normalizedPhoneNumber
             }
         });
         return response.data.user;
