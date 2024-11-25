@@ -2,6 +2,7 @@ import axios from 'axios';
 import services from '../config/services';
 import { NotificationQueueEntry } from '../models/notificationQueueEntry';
 import systemAuthToken from '../utils/systemAuthToken';
+import { SMSQueueEntry } from '../models/smsQueueEntry';
 
 export enum VentlyNotificationActionType {
     NEW_FOLLOW = 1,
@@ -53,7 +54,40 @@ export class NotificationsService {
         } catch (error) {
             console.error(error);
         }
+    }    
+
+    async createSMSQueueEntry(notification: SMSQueueEntry) {
+        try {
+            await axios.post(`${this.notificationsServiceUrl}/internal/sms-queue`, {
+                eventId: notification.eventId,
+                message: notification.message
+            }, {
+                headers: {
+                    Authorization: `Bearer ` + systemAuthToken
+                }
+            });
+        } catch (error) {
+            console.error(error);
+        }
     }
+
+    async createSMSMessage(userId:string, message: string) {
+        try {
+            await axios.post(`${this.notificationsServiceUrl}/internal/send-sms-message`, {
+                userId: userId,
+                message: message
+            }, {
+                headers: {
+                    Authorization: `Bearer ` + systemAuthToken
+                }
+            });
+        } catch (error) {
+            console.error(error);
+        }  
+    }
+
 }
+
+
 
 export const notificationsService = new NotificationsService();
