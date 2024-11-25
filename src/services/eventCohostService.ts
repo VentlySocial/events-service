@@ -2,6 +2,7 @@ import { LRUCache } from 'lru-cache';
 import { EventCohost } from '../models/eventCohost'; // Adjust the path as necessary
 import userService from './userService';
 import { Event } from '../models/event';
+import { Op } from 'sequelize';
 
 
 export class EventCohostService {
@@ -103,9 +104,16 @@ export class EventCohostService {
         }
     }
 
-    async removeCohost(cohostId: number): Promise<void> {
+    async removeCohost(cohostId: string): Promise<void> {
         try {
-            const cohost = await EventCohost.findByPk(cohostId);
+            const cohost = await EventCohost.findOne({
+                where: {
+                    [Op.or]: [
+                        { userId: cohostId },
+                        { organizationId: cohostId }
+                    ]
+                }
+            });
             if (!cohost) {
                 throw new Error('Cohost not found');
             }
