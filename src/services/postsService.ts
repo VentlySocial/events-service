@@ -91,6 +91,7 @@ export class PostsService {
             order: [['postedOn', 'DESC']]
         });
     }
+    
 
     async createPost(postData: Partial<Post>): Promise<Post> {
 
