@@ -12,6 +12,7 @@ import { notificationsService, VentlyNotificationActionType } from '../services/
 import { NewRsvpRequestNotification, NotificationQueueEntry, NotificationQueueEntryTypes } from '../models/notificationQueueEntry';
 import { organizationService } from '../services/organizationService';
 import { QueryStringParser, QueryValueType } from '../utils/queryStringParser';
+import eventCohostService from '../services/eventCohostService';
 export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const eventUuid = req.params.uuid;
     const userUuid = req.user!.uuid;
@@ -33,18 +34,23 @@ export const rsvp = async (req: AuthenticatedRequest, res: Response, next: NextF
             return res.status(404).json({ message: 'Event not found' });
         }
 
-        try {
-        if (event.organizationId) {
-            await organizationService.followOrganization(userUuid, event.organizationId);
+        const cohosts = await eventCohostService.getCohostsByEvent(eventId);
+        for (const cohost of cohosts) {
+            if (cohost.userId) {
+                try {
+                    await userService.followUser(userUuid, cohost.userId);
+                } catch (error: any) {
+                    console.error(error);
+                }
+            }
+            if (cohost.organizationId) {
+                try {   
+                    await organizationService.followOrganization(userUuid, cohost.organizationId);
+                } catch (error: any) {
+                    console.error(error);
+                }
+            }
         }
-
-        if (event.userId) {
-            await userService.followUser(userUuid, event.userId);
-        }
-        } catch (error: any) {
-            console.error(error);
-        }
-
         
         if (event.rsvpType === RSVPType.OPEN) {
             if (!Object.values(RSVPStatus).includes(status)) {
