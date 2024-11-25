@@ -104,10 +104,11 @@ export class EventCohostService {
         }
     }
 
-    async removeCohost(cohostId: string): Promise<void> {
+    async removeCohost(eventId: number, cohostId: string): Promise<void> {
         try {
             const cohost = await EventCohost.findOne({
                 where: {
+                    eventId,
                     [Op.or]: [
                         { userId: cohostId },
                         { organizationId: cohostId }
