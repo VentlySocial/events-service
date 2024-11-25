@@ -9,5 +9,5 @@ export default function (app: Express) {
     app.get('/me/payments/sellers/account', authenticate, hasSellerAccount);
     app.get('/organizations/:uuid/payments/accounts', authenticate, checkOrganizationPermission, getAccountForOrganization);
     app.get('/organizations/:uuid/payments/accounts/sessions', authenticate, checkOrganizationPermission, getAccountSessionForOrganization);
-    app.get('/organizations/:uuid/payments/sellers/account', authenticate, checkOrganizationPermission, organizationHasSellerAccount);
+    app.get('/organizations/:uuid/payments/sellers/account', organizationHasSellerAccount);
 }
