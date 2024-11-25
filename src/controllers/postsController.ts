@@ -8,6 +8,9 @@ import { citiesService } from '../services/citiesService';
 import { eventService } from '../services/eventService';
 import { QueryStringParser, QueryValueType } from '../utils/queryStringParser';
 import { organizationService } from '../services/organizationService';
+import eventCohostService from '../services/eventCohostService';
+import { notificationsService } from '../services/notificationsService';
+import userService from '../services/userService';
 
 export class PostsController {
   async createCityPost(req: AuthenticatedRequest, res: Response) {
@@ -39,6 +42,7 @@ export class PostsController {
 
   async createEventPost(req: AuthenticatedRequest, res: Response) {
     try {
+      const userId = req.user?.uuid!
       const eventUuid = req.params.uuid;
       const eventId = await eventService.getEventIdByUuid(eventUuid);
       if (!eventId) {
@@ -53,6 +57,16 @@ export class PostsController {
       const post: Partial<Post> = { text: newPost.text, userId: req.user!.uuid, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: event.cityId, postedOn: new Date(), postTypeId: 1, uuid: uuidv4(), parentId: null, eventId: eventId, organizationId: event.organizationId };
 
       const createdPost = await postsService.createPost(post);
+
+      if(newPost.sendSMS && await eventCohostService.isUserCohost(eventId, userId) ) {
+        notificationsService.createSMSQueueEntry({
+          uuid: uuidv4(),
+          eventId: eventUuid,
+          message: `${req.user?.firstName}`
+        }
+        )
+      }
+
       if (createdPost) {
         res.status(201).json(await translatePost(createdPost, req.user?.uuid));
       } else {
