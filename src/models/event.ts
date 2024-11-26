@@ -179,7 +179,7 @@ export async function translateEvent(event: Event, userId?: string) {
       eventInvitationTypeId: event.eventInvitationTypeId,
       start: event.start,
       end: event.end,
-      isHost: (await eventCohostService.isUserCohost(event.id, userId)),
+      isHost: (await eventCohostService.isUserCohost(event.id, userId, false)),
       visibility: event.visibility,
       language: event.language,
       categoryId: event.categoryId,
