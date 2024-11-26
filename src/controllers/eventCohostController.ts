@@ -40,9 +40,11 @@ export const getCohostsByEvent = async (req: AuthenticatedRequest, res: Response
 };
 
 export const removeCohost = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    const { cohostId } = req.params;
+    const { cohostId, uuid } = req.params;
     try {
-        await eventCohostService.removeCohost(parseInt(cohostId));
+        const eventId = await eventService.getEventIdByUuid(uuid);
+
+        await eventCohostService.removeCohost(eventId, cohostId);
         res.status(200).json({ message: 'Cohost removed successfully' });
     } catch (error: any) {
         console.error(error);
