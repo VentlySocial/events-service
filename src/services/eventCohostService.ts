@@ -89,14 +89,9 @@ export class EventCohostService {
 
     async getCohostsByEvent(eventId: number): Promise<EventCohost[]> {
         try {
-            const cachedCohosts = await this.getCohostsFromCache(eventId);
-            if (cachedCohosts) {
-                return cachedCohosts;
-            }
             const cohosts = await EventCohost.findAll({
                 where: { eventId }
             });
-            this.setCohostsInCache(eventId, cohosts);
             return cohosts;
         } catch (error: any) {
             throw new Error(error.message);
