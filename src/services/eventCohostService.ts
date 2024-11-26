@@ -25,19 +25,25 @@ export class EventCohostService {
         delete this.cohostCache[eventId];
     }
 
-    async isUserCohost(eventId: number, userId: string): Promise<boolean> {
-        const cachedResult = this.userCohostCache.get({eventId: eventId, userId: userId});
-        if (cachedResult) {
-            return cachedResult;
+    async isUserCohost(eventId: number, userId: string, checkAdmin: boolean = true): Promise<boolean> {
+        
+        if (!checkAdmin) {
+            const cachedResult = this.userCohostCache.get({eventId: eventId, userId: userId});
+            if (cachedResult) {
+                return cachedResult;
+            }       
         }
+
         const event = await Event.findByPk(eventId);
         if (event?.userId! === userId) {
             return true;
         }
 
-        const user = await userService.getUser(userId);
-        if (user.roles?.includes(1)) {
-            return true;
+        if (checkAdmin) {
+            const user = await userService.getUser(userId);
+            if (user.roles?.includes(1)) {
+                return true;
+            }
         }
 
         // Check if the user is a cohost
@@ -46,14 +52,18 @@ export class EventCohostService {
         });
 
         if (cohost) {
-            this.userCohostCache.set({eventId: eventId, userId: userId}, true);
+            if (!checkAdmin) {
+                this.userCohostCache.set({eventId: eventId, userId: userId}, true);
+            }
             return true;
         }
 
         const userOrganizationIds = await userService.getUserOrganizationIds(userId);
 
         if (userOrganizationIds.includes(event?.organizationId!)) {
-            this.userCohostCache.set({eventId: eventId, userId: userId}, true);
+            if (!checkAdmin) {
+                this.userCohostCache.set({eventId: eventId, userId: userId}, true);
+            }
             return true;
         }
 
@@ -61,12 +71,17 @@ export class EventCohostService {
             where: { eventId, organizationId: userOrganizationIds }
         });
 
+
         if (organizationCohost) {
-            this.userCohostCache.set({eventId: eventId, userId: userId}, true);
+            if (!checkAdmin) {
+                this.userCohostCache.set({eventId: eventId, userId: userId}, true);
+            }
             return true;
         }
 
-        this.userCohostCache.set({eventId: eventId, userId: userId}, false);
+        if (!checkAdmin) {
+            this.userCohostCache.set({eventId: eventId, userId: userId}, false);
+        }
         return false;
     }
 
