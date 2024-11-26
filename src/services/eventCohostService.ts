@@ -2,27 +2,27 @@ import { LRUCache } from 'lru-cache';
 import { EventCohost } from '../models/eventCohost'; // Adjust the path as necessary
 import userService from './userService';
 import { Event } from '../models/event';
+import { Op } from 'sequelize';
 
 
 export class EventCohostService {
 
-    private cohostCache = new LRUCache<number, EventCohost[]>({
-        max: 1000, // Adjust this value based on your need
-    });
+    private cohostCache: { [key: number]: EventCohost[] } = {};
+
     private userCohostCache = new LRUCache<{eventId: number, userId: string}, boolean>({
         max: 10000
     });
 
-    async getCohostsFromCache(eventId: number): Promise<EventCohost[] | undefined> {
-        return this.cohostCache.get(eventId);
+    getCohostsFromCache(eventId: number): EventCohost[] | undefined {
+        return this.cohostCache[eventId];
     }
 
-    async setCohostsInCache(eventId: number, cohosts: EventCohost[]): Promise<void> {
-        this.cohostCache.set(eventId, cohosts);
+    setCohostsInCache(eventId: number, cohosts: EventCohost[]) {
+        this.cohostCache[eventId] = cohosts;
     }
 
-    async invalidateCohostCache(eventId: number): Promise<void> {
-        this.cohostCache.delete(eventId);
+    invalidateCohostCache(eventId: number) {
+        delete this.cohostCache[eventId];
     }
 
     async isUserCohost(eventId: number, userId: string): Promise<boolean> {
@@ -77,7 +77,7 @@ export class EventCohostService {
                 userId,
                 organizationId
             });
-            await this.invalidateCohostCache(eventId);
+            this.invalidateCohostCache(eventId);
             if (userId) {
                 this.userCohostCache.delete({eventId: eventId, userId: userId});
             }
@@ -89,31 +89,38 @@ export class EventCohostService {
 
     async getCohostsByEvent(eventId: number): Promise<EventCohost[]> {
         try {
-            const cachedCohosts = await this.getCohostsFromCache(eventId);
-            if (cachedCohosts) {
-                return cachedCohosts;
-            }
             const cohosts = await EventCohost.findAll({
                 where: { eventId }
             });
-            await this.setCohostsInCache(eventId, cohosts);
             return cohosts;
         } catch (error: any) {
             throw new Error(error.message);
         }
     }
 
-    async removeCohost(cohostId: number): Promise<void> {
+    async removeCohost(eventId: number, cohostId: string): Promise<void> {
         try {
-            const cohost = await EventCohost.findByPk(cohostId);
+            const cohost = await EventCohost.findOne({
+                where: {
+                    eventId,
+                    [Op.or]: [
+                        { userId: cohostId },
+                        { organizationId: cohostId }
+                    ]
+                }
+            });
             if (!cohost) {
                 throw new Error('Cohost not found');
             }
+
             await cohost.destroy();
-            await this.invalidateCohostCache(cohost.eventId);
+
+            this.invalidateCohostCache(eventId);
+            
             if (cohost.userId) {
-                this.userCohostCache.delete({eventId: cohost.eventId, userId: cohost.userId});
+                this.userCohostCache.delete({eventId: eventId, userId: cohost.userId});
             }
+
         } catch (error: any) {
             throw new Error(error.message);
         }

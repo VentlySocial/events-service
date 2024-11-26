@@ -32,7 +32,7 @@ export default function (app: Express) {
     app.get('/events/:uuid/cohosts', getCohostsByEvent);
     app.post('/events/:uuid/cohosts', authenticate, checkCohostPermission, createInvite);
     app.put('/events/:uuid/cohosts', authenticate, respondToCohostInvite);
-    app.delete('/events/:uuid/cohosts', authenticate, checkCohostPermission, removeCohost);
+    app.delete('/events/:uuid/cohosts/:cohostId', authenticate, checkCohostPermission, removeCohost);
 
     // RSVP Routes
     app.put('/events/:uuid/rsvps', authenticate, rsvp);
