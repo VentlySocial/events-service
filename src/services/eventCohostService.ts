@@ -7,23 +7,22 @@ import { Op } from 'sequelize';
 
 export class EventCohostService {
 
-    private cohostCache = new LRUCache<number, EventCohost[]>({
-        max: 1000, // Adjust this value based on your need
-    });
+    private cohostCache: { [key: number]: EventCohost[] } = {};
+
     private userCohostCache = new LRUCache<{eventId: number, userId: string}, boolean>({
         max: 10000
     });
 
     getCohostsFromCache(eventId: number): EventCohost[] | undefined {
-        return this.cohostCache.get(eventId);
+        return this.cohostCache[eventId];
     }
 
     setCohostsInCache(eventId: number, cohosts: EventCohost[]) {
-        this.cohostCache.set(eventId, cohosts);
+        this.cohostCache[eventId] = cohosts;
     }
 
     invalidateCohostCache(eventId: number) {
-        this.cohostCache.delete(eventId);
+        delete this.cohostCache[eventId];
     }
 
     async isUserCohost(eventId: number, userId: string): Promise<boolean> {
