@@ -14,15 +14,15 @@ export class EventCohostService {
         max: 10000
     });
 
-    async getCohostsFromCache(eventId: number): Promise<EventCohost[] | undefined> {
+    getCohostsFromCache(eventId: number): EventCohost[] | undefined {
         return this.cohostCache.get(eventId);
     }
 
-    async setCohostsInCache(eventId: number, cohosts: EventCohost[]): Promise<void> {
+    setCohostsInCache(eventId: number, cohosts: EventCohost[]) {
         this.cohostCache.set(eventId, cohosts);
     }
 
-    async invalidateCohostCache(eventId: number): Promise<void> {
+    invalidateCohostCache(eventId: number) {
         this.cohostCache.delete(eventId);
     }
 
@@ -78,7 +78,7 @@ export class EventCohostService {
                 userId,
                 organizationId
             });
-            await this.invalidateCohostCache(eventId);
+            this.invalidateCohostCache(eventId);
             if (userId) {
                 this.userCohostCache.delete({eventId: eventId, userId: userId});
             }
@@ -97,7 +97,7 @@ export class EventCohostService {
             const cohosts = await EventCohost.findAll({
                 where: { eventId }
             });
-            await this.setCohostsInCache(eventId, cohosts);
+            this.setCohostsInCache(eventId, cohosts);
             return cohosts;
         } catch (error: any) {
             throw new Error(error.message);
@@ -118,11 +118,15 @@ export class EventCohostService {
             if (!cohost) {
                 throw new Error('Cohost not found');
             }
+
             await cohost.destroy();
-            await this.invalidateCohostCache(cohost.eventId);
+
+            this.invalidateCohostCache(eventId);
+            
             if (cohost.userId) {
-                this.userCohostCache.delete({eventId: cohost.eventId, userId: cohost.userId});
+                this.userCohostCache.delete({eventId: eventId, userId: cohost.userId});
             }
+
         } catch (error: any) {
             throw new Error(error.message);
         }
