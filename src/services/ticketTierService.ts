@@ -3,6 +3,7 @@ import { Currency } from '../models/currency';
 import { LRUCache } from 'lru-cache';
 import { NewTicketTier } from '../models/newTicketTier';
 import { rsvpService } from './rsvpService';
+import { convertToUtcDateTime } from '../utils/cityTimeZoneConversion';
 
 export class TicketTierService {
 
@@ -41,10 +42,10 @@ export class TicketTierService {
         }
     }
 
-    async createTicketTier(eventId: number, userId: string, priceData: NewTicketTier) {
+    async createTicketTier(eventId: number, userId: string, priceData: NewTicketTier, cityId: number) {
         try {
             const ticket = {
-                expires: priceData.expiresAt,
+                expires: priceData.expiresAt ? await convertToUtcDateTime(priceData.expiresAt, cityId) : undefined,
                 ticketLimit: priceData.quantity,
                 price: priceData.price,
                 label: priceData.label,
@@ -121,7 +122,7 @@ export class TicketTierService {
         }
     }
 
-    async updateTicketTier(ticketTierId: number, ticketTierData: NewTicketTier) {
+    async updateTicketTier(ticketTierId: number, ticketTierData: NewTicketTier, cityId: number) {
         try {
             const ticketTier = await TicketTier.findByPk(ticketTierId);
             if (!ticketTier) {
@@ -129,7 +130,7 @@ export class TicketTierService {
             }
 
             
-            ticketTier.expires = ticketTierData.expiresAt;
+            ticketTier.expires = ticketTierData.expiresAt ? await convertToUtcDateTime(ticketTierData.expiresAt, cityId) : undefined;
             ticketTier.ticketLimit = ticketTierData.quantity;
             ticketTier.price = ticketTierData.price;
             ticketTier.label = ticketTierData.label;

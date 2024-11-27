@@ -7,9 +7,9 @@ export const createTicketTier = async (req: AuthenticatedRequest, res: Response,
     const uuid = req.params.uuid;
 
     const eventId = await eventService.getEventIdByUuid(uuid);
-
+    const event = await eventService.getEvent(eventId);
     try {
-        const newPrice = await ticketTierService.createTicketTier(eventId, req.user!.uuid, req.body as any);
+        const newPrice = await ticketTierService.createTicketTier(eventId, req.user!.uuid, req.body as any, event ? event.cityId : -1);
         res.status(201).json(newPrice);
     } catch (error: any) { 
         console.error(error);
@@ -44,13 +44,16 @@ export const updateTicketTier = async (req: AuthenticatedRequest, res: Response,
     const ticketTierUuid = req.params.ticketTierUuid;
     const uuid = req.params.uuid;
     const eventId = await eventService.getEventIdByUuid(uuid);
+
+    const event = await eventService.getEvent(eventId);
+
     const ticketTierId = await ticketTierService.getTicketTierIdByUuid(ticketTierUuid);
 
     const updatedTicketTier = req.body;
     updatedTicketTier.eventId = eventId;
     updatedTicketTier.id = ticketTierId;
     try {
-        const result = await ticketTierService.updateTicketTier(ticketTierId, updatedTicketTier);
+        const result = await ticketTierService.updateTicketTier(ticketTierId, updatedTicketTier, event ? event.cityId : -1);
         res.status(200).json({ message: 'Price updated successfully', result });
     } catch (error: any) {
         console.error(error);
