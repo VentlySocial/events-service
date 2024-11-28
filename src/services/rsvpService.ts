@@ -35,6 +35,7 @@ export class RsvpService {
       }
 
       this.rsvpCache.delete(eventId);
+      this.rsvpPhotosCache.delete(eventId);
       this.userRsvpCache.delete({eventId: eventId, userId: userId});
       if (ticketTierId) {
         this.ticketTierRsvpCache.delete(ticketTierId);
@@ -126,16 +127,34 @@ export class RsvpService {
       if (results)
         return results;
 
-      const rsvps = await RSVP.findAll({ attributes: ['userId'], where: { eventId }, limit: 3 });
-      const nr = await Promise.all(rsvps.map(async (rsvp) => {
+      const rsvps = await RSVP.findAll({ attributes: ['userId'], where: { eventId } });
+
+      const photoResults: {photoId: string, photoBlurhash: string}[] = [];
+      
+      for (const rsvp of rsvps) {
         const user = await userService.getUser(rsvp.userId);
-        return {
-          photoId: user.profilePhotoId ?? "",
-          photoBlurhash: user.profilePhotoBlurhash ?? ""
+        if (user.profilePhotoId && user.profilePhotoId.length > 0) {
+          photoResults.push({
+            photoId: user.profilePhotoId ?? "",
+            photoBlurhash: user.profilePhotoBlurhash ?? ""
+          })
+          if (photoResults.length >= 3) {
+            break;
+          }
         }
-      }));
-      this.rsvpPhotosCache.set(eventId, nr);
-      return nr;
+      }
+
+      if (photoResults.length < 3 && rsvps.length > photoResults.length) {
+        for (let i = photoResults.length; i < Math.min(3, rsvps.length); i++) {
+          photoResults.push({
+            photoId: "",
+            photoBlurhash: ""
+          })
+        }
+      }
+
+      this.rsvpPhotosCache.set(eventId, photoResults);
+      return photoResults;
     } catch (error: any) {
       throw new Error(`Failed to retrieve random user RSVP photos: ${error.message}`);
     }
