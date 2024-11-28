@@ -6,6 +6,14 @@ export class EventCohostInviteService {
 
     async createInvite(eventId: number, userId: string): Promise<EventCohostInvite> {
         try {
+
+            const existingInvite = await EventCohostInvite.findOne({
+                where: { eventId, userId }
+            });
+            if (existingInvite) {
+                return existingInvite;
+            }
+
             const invite = await EventCohostInvite.create({
                 eventId,
                 userId
