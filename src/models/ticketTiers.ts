@@ -2,7 +2,7 @@ import { Model, DataTypes, Sequelize } from 'sequelize';
 import { Currency } from './currency';
 import sequelize from '../config/db';
 import { ticketTierService } from '../services/ticketTierService';
-import { convertToCityDateTime } from '../utils/cityTimeZoneConversion';
+import moment from 'moment';
 
 export class TicketTier extends Model {
   public id!: number;
@@ -64,14 +64,14 @@ TicketTier.init({
   timestamps: true, // Enable createdAt, updatedAt
 });
 
-export async function transformTicketTier(ticketTier: TicketTier, cityId: number) {
+export async function transformTicketTier(ticketTier: TicketTier) {
   return {
     id: ticketTier.uuid,
     price: ticketTier.price,
     label: ticketTier.label,
     description: ticketTier.description,
     ticketLimit: ticketTier.ticketLimit,
-    expires: ticketTier.expires ? await convertToCityDateTime(ticketTier.expires, cityId) : undefined,
+    expires: ticketTier.expires ? moment.utc(ticketTier.expires).toDate() : undefined,
     currencyId: ticketTier.currencyId,
     remaining: await ticketTierService.getRemainingTicketsForTier(ticketTier.id)
   }

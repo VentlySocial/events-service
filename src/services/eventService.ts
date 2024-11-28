@@ -9,7 +9,6 @@ import { EventCohost } from '../models/eventCohost';
 import { v4 as uuidv4 } from 'uuid';
 import userService from './userService';
 import { citiesService } from './citiesService';
-import { convertToUtcDateTime } from '../utils/cityTimeZoneConversion';
 
 export class EventService {
 
@@ -76,8 +75,8 @@ export class EventService {
                 location_label: eventData.location_label,
                 name: eventData.name,
                 description: eventData.description,
-                start: await convertToUtcDateTime(eventData.start, city.id),
-                end: eventData.end ? await convertToUtcDateTime(eventData.end, city.id) : undefined,
+                start: eventData.start,
+                end: eventData.end,
                 rsvpType: eventData.rsvpType,
                 photoId: eventData.photoId,
                 photoBlurhash: eventData.photoBlurhash,
@@ -119,7 +118,7 @@ export class EventService {
                     label: ticketTier.label,
                     currencyId: ticketTier.currencyId,
                     ticketLimit: ticketTier.quantity,
-                    expires: ticketTier.expiresAt ? await convertToUtcDateTime(ticketTier.expiresAt, city.id) : undefined
+                    expires: ticketTier.expiresAt
                 });
             }
 
@@ -143,8 +142,8 @@ export class EventService {
                 location_label: eventData.location_label,
                 name: eventData.name,
                 description: eventData.description,
-                start: eventData.start ? await convertToUtcDateTime(eventData.start, event.cityId) : undefined,
-                end: eventData.end ? await convertToUtcDateTime(eventData.end, event.cityId) : undefined,
+                start: eventData.start,
+                end: eventData.end,
                 rsvpType: eventData.rsvpType,
                 photoId: eventData.photoId,
                 photoBlurhash: eventData.photoBlurhash});
