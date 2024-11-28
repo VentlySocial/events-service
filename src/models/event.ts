@@ -13,7 +13,7 @@ import { categoryService } from '../services/categoryService';
 import userService from '../services/userService';
 import { organizationService } from '../services/organizationService';
 import { citiesService } from '../services/citiesService';
-import { convertToCityDateTime } from '../utils/cityTimeZoneConversion';
+import moment from 'moment';
 
 export enum EventVisibility {
   PUBLIC = 0,
@@ -178,8 +178,8 @@ export async function translateEvent(event: Event, userId?: string) {
       photoId: event.photoId,
       photoBlurhash: event.photoBlurhash,
       eventInvitationTypeId: event.eventInvitationTypeId,
-      start: await convertToCityDateTime(event.start, event.cityId),
-      end: event.end ? await convertToCityDateTime(event.end, event.cityId) : undefined,
+      start: moment.utc(event.start).toDate(),
+      end: event.end ? moment.utc(event.end).toDate() : undefined,
       isHost: (await eventCohostService.isUserCohost(event.id, userId, false)),
       visibility: event.visibility,
       language: event.language,
@@ -194,7 +194,7 @@ export async function translateEvent(event: Event, userId?: string) {
       })),
       rsvpPhotos: rsvpPhotos,
       ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
-        return await transformTicketTier(ticketTier, event.cityId)
+        return await transformTicketTier(ticketTier)
       })),
       rsvpType: event.rsvpType
     };
@@ -227,8 +227,8 @@ export async function translateEvent(event: Event, userId?: string) {
       description: event.description,
       photoId: event.photoId,
       photoBlurhash: event.photoBlurhash,
-      start: await convertToCityDateTime(event.start, event.cityId),
-      end: event.end ? await convertToCityDateTime(event.end, event.cityId) : undefined,
+      start: moment.utc(event.start).toDate(),
+      end: event.end ? moment.utc(event.end).toDate() : undefined,
       eventInvitationTypeId: event.eventInvitationTypeId,
       isHost: false,
       visibility: event.visibility,
@@ -244,7 +244,7 @@ export async function translateEvent(event: Event, userId?: string) {
       })),
       rsvpPhotos: rsvpPhotos,
       ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
-        return await transformTicketTier(ticketTier, event.cityId)
+        return await transformTicketTier(ticketTier)
       })),
       rsvpType: event.rsvpType
     };
@@ -282,7 +282,7 @@ export async function translateSimpleEvent(event: Event) {
     hostPhotoBlurhash: organization && organization.profilePhotoBlurhash ? organization.profilePhotoBlurhash : host && host.profilePhotoBlurhash ? host.profilePhotoBlurhash : null,
     categoryName: category?.label ?? "General",
     categoryEmoji: category?.emoji ?? "",
-    start: await convertToCityDateTime(event.start, event.cityId),
+    start: moment.utc(event.start).toDate(),
     rsvps: rsvpCount,
     location: event.location,
   }
