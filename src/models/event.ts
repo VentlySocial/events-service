@@ -13,6 +13,7 @@ import { categoryService } from '../services/categoryService';
 import userService from '../services/userService';
 import { organizationService } from '../services/organizationService';
 import { citiesService } from '../services/citiesService';
+import { convertToCityDateTime } from '../utils/cityTimeZoneConversion';
 
 export enum EventVisibility {
   PUBLIC = 0,
@@ -177,8 +178,8 @@ export async function translateEvent(event: Event, userId?: string) {
       photoId: event.photoId,
       photoBlurhash: event.photoBlurhash,
       eventInvitationTypeId: event.eventInvitationTypeId,
-      start: event.start,
-      end: event.end,
+      start: await convertToCityDateTime(event.start, event.cityId),
+      end: event.end ? await convertToCityDateTime(event.end, event.cityId) : undefined,
       isHost: (await eventCohostService.isUserCohost(event.id, userId, false)),
       visibility: event.visibility,
       language: event.language,
@@ -193,7 +194,7 @@ export async function translateEvent(event: Event, userId?: string) {
       })),
       rsvpPhotos: rsvpPhotos,
       ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
-        return await transformTicketTier(ticketTier)
+        return await transformTicketTier(ticketTier, event.cityId)
       })),
       rsvpType: event.rsvpType
     };
@@ -226,8 +227,8 @@ export async function translateEvent(event: Event, userId?: string) {
       description: event.description,
       photoId: event.photoId,
       photoBlurhash: event.photoBlurhash,
-      start: event.start,
-      end: event.end,
+      start: await convertToCityDateTime(event.start, event.cityId),
+      end: event.end ? await convertToCityDateTime(event.end, event.cityId) : undefined,
       eventInvitationTypeId: event.eventInvitationTypeId,
       isHost: false,
       visibility: event.visibility,
@@ -243,7 +244,7 @@ export async function translateEvent(event: Event, userId?: string) {
       })),
       rsvpPhotos: rsvpPhotos,
       ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
-        return await transformTicketTier(ticketTier)
+        return await transformTicketTier(ticketTier, event.cityId)
       })),
       rsvpType: event.rsvpType
     };
@@ -281,7 +282,7 @@ export async function translateSimpleEvent(event: Event) {
     hostPhotoBlurhash: organization && organization.profilePhotoBlurhash ? organization.profilePhotoBlurhash : host && host.profilePhotoBlurhash ? host.profilePhotoBlurhash : null,
     categoryName: category?.label ?? "General",
     categoryEmoji: category?.emoji ?? "",
-    start: event.start,
+    start: await convertToCityDateTime(event.start, event.cityId),
     rsvps: rsvpCount,
     location: event.location,
   }

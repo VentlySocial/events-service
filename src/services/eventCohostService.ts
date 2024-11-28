@@ -87,6 +87,14 @@ export class EventCohostService {
 
     async addCohost(eventId: number, userId?: string, organizationId?: string): Promise<EventCohost> {
         try {
+
+            const existingCohost = await EventCohost.findOne({
+                where: { eventId, userId, organizationId }
+            });
+            if (existingCohost) {
+                return existingCohost;
+            }
+
             const cohost = await EventCohost.create({
                 eventId,
                 userId,
