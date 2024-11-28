@@ -13,7 +13,6 @@ import { categoryService } from '../services/categoryService';
 import userService from '../services/userService';
 import { organizationService } from '../services/organizationService';
 import { citiesService } from '../services/citiesService';
-import { convertToCityDateTime } from '../utils/cityTimeZoneConversion';
 import moment from 'moment';
 
 export enum EventVisibility {

@@ -2,7 +2,6 @@ import { Model, DataTypes, Sequelize } from 'sequelize';
 import { Currency } from './currency';
 import sequelize from '../config/db';
 import { ticketTierService } from '../services/ticketTierService';
-import { convertToCityDateTime } from '../utils/cityTimeZoneConversion';
 import moment from 'moment';
 
 export class TicketTier extends Model {
