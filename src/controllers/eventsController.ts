@@ -18,7 +18,7 @@ export const createEvent = async (req: AuthenticatedRequest, res: Response, next
             newEvent.cityId = closestCity.uuid;
         }
 
-        const createdEvent = await eventService.createEvent(newEvent, req.user!.uuid);
+        const createdEvent = await eventService.createEvent(newEvent, req.user!.uuid, req.user!.isAdmin);
 
         const userUuid = req.user?.uuid;
 
