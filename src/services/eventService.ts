@@ -58,7 +58,7 @@ export class EventService {
         }
     }
 
-    async createEvent(eventData: NewEvent, userId: string) : Promise<Event> {
+    async createEvent(eventData: NewEvent, userId: string, isAdmin = false) : Promise<Event> {
         try {
 
             const city = await citiesService.getCityByUuid(eventData.cityId);
@@ -92,7 +92,8 @@ export class EventService {
             await newEvent.save();
             
             if(eventData.organizationId) {
-                if(await userService.isOwnerOfOrganization(userId, eventData.organizationId)) {
+
+                if (isAdmin || await userService.isOwnerOfOrganization(userId, eventData.organizationId)) {
                     await EventCohost.create({
                         eventId: newEvent.id,
                         organizationId: eventData.organizationId,
