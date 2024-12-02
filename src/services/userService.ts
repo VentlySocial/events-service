@@ -5,6 +5,7 @@ import systemAuthToken from '../utils/systemAuthToken';
 import { LRUCache } from 'lru-cache';
 import { User } from '../models/user';
 import { normalizePhoneNumber } from '../utils/phoneNumber';
+import { SimpleUser } from '../models/simpleUser';
 class UserService {
     private userCache: LRUCache<string, User>;
     private organizationsForUserCache: LRUCache<string, string[]>;
@@ -47,6 +48,48 @@ class UserService {
             const user: User = response.data;
             this.userCache.set(uuid, user);
             return user;
+        } catch (error) {
+            throw new Error(`Failed to fetch user: ${error}`);
+        }
+    }
+
+    getCachedUser(uuid: string): User | undefined {
+        return this.userCache.get(uuid);
+    }
+
+    getSimpleUser(user: User): SimpleUser {
+        return {
+            uuid: user.uuid,
+            name: user.firstName + ' ' + user.lastName,
+            profilePicture: user.profilePhotoId,
+            profilePictureBlurhash: user.profilePhotoBlurhash
+        } as SimpleUser;
+    }
+    async getUsers(uuids: string[]): Promise<SimpleUser[]> {
+        const users: SimpleUser[] = [];
+        const idsToFetch: string[] = [];
+        for (const uuid of uuids) {
+            const cachedUser = this.getCachedUser(uuid);
+            if (cachedUser) {
+                users.push(this.getSimpleUser(cachedUser));
+            } else {
+                idsToFetch.push(uuid);
+            }
+        }
+
+        try {
+            const response = await axios.post(`${services.userDataServiceUrl}/internal/users/batch`, { uuids: idsToFetch }, {
+                headers: {
+                    Authorization: `Bearer ` + systemAuthToken
+                }
+            });
+            const responseUsers: User[] = response.data;
+            for (const user of responseUsers) {
+                this.userCache.set(user.uuid, user);
+                users.push(this.getSimpleUser(user));
+            }
+
+            return users;
         } catch (error) {
             throw new Error(`Failed to fetch user: ${error}`);
         }
