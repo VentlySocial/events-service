@@ -44,6 +44,7 @@ export class PostsController {
     try {
       const userId = req.user?.uuid!
       const eventUuid = req.params.uuid;
+
       const eventId = await eventService.getEventIdByUuid(eventUuid);
       if (!eventId) {
         return res.status(404).json({ error: 'Event not found' });
@@ -62,7 +63,7 @@ export class PostsController {
         notificationsService.createSMSQueueEntry({
           uuid: uuidv4(),
           eventId: eventUuid,
-          message: `${req.user?.firstName}`
+          message: `${req.user?.firstName}: ${newPost.text} | https://app.ventlyapp.com/e/${event.shortUrl}`
         }
         )
       }
