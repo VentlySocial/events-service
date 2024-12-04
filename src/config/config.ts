@@ -9,5 +9,5 @@ export default {
   jwtSecretKey: JSON.parse(process.env.jwt_secret_key || '{"SecretKey": "DEV"}')['SecretKey'],
   stripeApiKey: JSON.parse(process.env.stripe_secrets || '{"ApiKey": "***REMOVED***"}')['ApiKey'],
   stripeWebhookSecret: JSON.parse(process.env.stripe_secrets || '{"ApiKey": "***REMOVED***"}')['WebhookSecret'],
-  webdomain: process.env.DOMAIN || 'app.ventlyapp.com'
+  webdomain: process.env.webdomain || 'app.ventlyapp.com'
 }; 
