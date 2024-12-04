@@ -20,7 +20,7 @@ export const createInvitation = async (req: AuthenticatedRequest, res: Response)
                 const invitation = await invitationService.createInvitationByUserId(eventId, req.user!.uuid, userId);
 
                 await notificationsService.sendNotification(userId, `${req.user!.firstName} has invited you to ${evt.name}`, VentlyNotificationActionType.INVITATION, evt.uuid);
-                await notificationsService.createSMSMessage(userId, `${req.user!.firstName} has invited you to ${evt.name} | https://${config.webdomain}/e/${evt.shortUrl}`);
+                await notificationsService.createSMSMessage(userId, `(VENTLY) ${req.user!.firstName} has invited you to "${evt.name}" (link: https://${config.webdomain}/e/${evt.shortUrl})`);
             } else {
                 const invitation = await invitationService.createInvitationByEmailAndPhoneNumber(eventId, req.user!.uuid, phoneNumber, firstName, lastName, email);
             }
