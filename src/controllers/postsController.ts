@@ -55,11 +55,16 @@ export class PostsController {
       }
       const newPost: NewPost = req.body;
 
+      console.log(newPost);
+
       const post: Partial<Post> = { text: newPost.text, userId: req.user!.uuid, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: event.cityId, postedOn: new Date(), postTypeId: 1, uuid: uuidv4(), parentId: null, eventId: eventId, organizationId: event.organizationId };
 
       const createdPost = await postsService.createPost(post);
 
-      if(newPost.sendSMS && await eventCohostService.isUserCohost(eventId, userId) ) {
+      if(newPost.sendSMS) {
+
+
+        console.log('sending sms');
         await notificationsService.createSMSQueueEntry({
           uuid: uuidv4(),
           eventId: eventUuid,
