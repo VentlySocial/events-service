@@ -15,6 +15,17 @@ class UserService {
         this.organizationsForUserCache = new LRUCache<string, string[]>({ max: 100000, ttl: 1000 * 60 * 1 });
     }
 
+    async getUserFollowers(uuid: string): Promise<SimpleUser[]> {
+        const response = await axios.get(`${services.userDataServiceUrl}/users/${uuid}/followers`, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+        return response.data;
+    }
+
+
+
     async getUserOrganizationIds(uuid: string): Promise<string[]> {
         const cachedOrganizationIds = this.organizationsForUserCache.get(uuid);
         if (cachedOrganizationIds) {

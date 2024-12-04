@@ -51,6 +51,15 @@ export class OrganizationService {
             }
         });
     }
+
+    async getOrganizationFollowers(organizationId: string): Promise<SimpleUser[]> {
+        const response = await axios.get(`${services.userDataServiceUrl}/organizations/${organizationId}/followers`, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+        return response.data;
+    }
     
 }
 
