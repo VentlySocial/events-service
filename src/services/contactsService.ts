@@ -18,9 +18,11 @@ class ContactsService {
         if (event.userId) {
             const followers = await userService.getUserFollowers(event.userId);
             for (const follower of followers) {
-                if (!contactIds.includes(follower.uuid)) {
-                    contactIds.push(follower.uuid);
-                    contacts.push(follower);
+                if (follower && follower.uuid) {
+                    if (!contactIds.includes(follower.uuid)) {
+                        contactIds.push(follower.uuid);
+                        contacts.push(follower);
+                    }
                 }
             }
         }
@@ -28,9 +30,11 @@ class ContactsService {
         if (event.organizationId) {
             const followers = await organizationService.getOrganizationFollowers(event.organizationId);
             for (const follower of followers) {
-                if (!contactIds.includes(follower.uuid)) {
-                    contactIds.push(follower.uuid);
-                    contacts.push(follower);
+                if (follower && follower.uuid) {
+                    if (!contactIds.includes(follower.uuid)) {
+                        contactIds.push(follower.uuid);
+                        contacts.push(follower);
+                    }
                 }
             }
         }
@@ -40,18 +44,22 @@ class ContactsService {
             if (cohost.userId && cohost.userId !== event.userId) {
                 const followers = await userService.getUserFollowers(cohost.userId);
                 for (const follower of followers) {
-                    if (!contactIds.includes(follower.uuid)) {
-                        contactIds.push(follower.uuid);
-                        contacts.push(follower);
+                    if (follower && follower.uuid) {
+                        if (!contactIds.includes(follower.uuid)) {
+                            contactIds.push(follower.uuid);
+                            contacts.push(follower);
+                        }
                     }
                 }
             } else if (cohost.organizationId && event.organizationId && cohost.organizationId !== event.organizationId) {
                 const followers = await organizationService.getOrganizationFollowers(cohost.organizationId);
                 for (const follower of followers) {
+                    if (follower && follower.uuid) {
                     if (!contactIds.includes(follower.uuid)) {
                         contactIds.push(follower.uuid);
                         contacts.push(follower);
-                    }
+                        }
+                    }   
                 }
             }
         }
