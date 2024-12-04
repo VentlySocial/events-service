@@ -16,7 +16,7 @@ class UserService {
     }
 
     async getUserFollowers(uuid: string): Promise<SimpleUser[]> {
-        const response = await axios.get(`${services.userDataServiceUrl}/users/${uuid}/followers`, {
+        const response = await axios.get(`${services.userDataServiceUrl}/users/${uuid}/followers?limit=100000&offset=0`, {
             headers: {
                 Authorization: `Bearer ` + systemAuthToken
             }
