@@ -60,7 +60,7 @@ export class PostsController {
       const createdPost = await postsService.createPost(post);
 
       if(newPost.sendSMS && await eventCohostService.isUserCohost(eventId, userId) ) {
-        notificationsService.createSMSQueueEntry({
+        await notificationsService.createSMSQueueEntry({
           uuid: uuidv4(),
           eventId: eventUuid,
           message: `${req.user?.firstName}: ${newPost.text} | https://app.ventlyapp.com/e/${event.shortUrl}`
