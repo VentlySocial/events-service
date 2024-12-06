@@ -5,6 +5,7 @@ import { invitationService } from '../services/invitationService';
 import invitation, { transformToSimpleInvitation } from '../models/invitation';
 import { notificationsService, VentlyNotificationActionType } from '../services/notificationsService';
 import config from '../config/config';
+import userService from '../services/userService';
 
 export const createInvitation = async (req: AuthenticatedRequest, res: Response) => {
     try {
@@ -20,7 +21,11 @@ export const createInvitation = async (req: AuthenticatedRequest, res: Response)
                 const invitation = await invitationService.createInvitationByUserId(eventId, req.user!.uuid, userId);
 
                 await notificationsService.sendNotification(userId, `${req.user!.firstName} has invited you to ${evt.name}`, VentlyNotificationActionType.INVITATION, evt.uuid);
-                await notificationsService.createSMSMessage(userId, `(VENTLY) ${req.user!.firstName} has invited you to "${evt.name}" (link: https://${config.webdomain}/e/${evt.shortUrl})`);
+                
+                const user = await userService.getUser(userId);
+                if (user) {
+                    await notificationsService.createSMSMessage(userId, `Hey ${user.firstName}! ${req.user!.firstName} invited you to ${evt.name}, on Vently 🎉🥳 \n\n RSVP here: https://${config.webdomain}/e/${evt.shortUrl}`);
+                }
             } else {
                 const invitation = await invitationService.createInvitationByEmailAndPhoneNumber(eventId, req.user!.uuid, phoneNumber, firstName, lastName, email);
             }
