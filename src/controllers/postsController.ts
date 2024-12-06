@@ -69,7 +69,7 @@ export class PostsController {
         await notificationsService.createSMSQueueEntry({
           uuid: uuidv4(),
           eventId: eventUuid,
-          message: `(VENTLY) ${req.user?.firstName}: ${newPost.text.length > 100 ? newPost.text.substring(0, 100) + '...' : newPost.text} (link: https://${config.webdomain}/e/${event.shortUrl}#t)`
+          message: `${req.user?.firstName} has sent a message about ${event.name}: ${newPost.text.length > 100 ? newPost.text.substring(0, 100) + '...' : newPost.text}\n\nRead more at Vently: https://${config.webdomain}/e/${event.shortUrl}#t`
         }
         )
       }
