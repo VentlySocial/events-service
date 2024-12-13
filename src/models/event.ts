@@ -281,7 +281,14 @@ export async function translateSimpleEvent(event: Event) {
     hostPhotoId: organization && organization.profilePhotoId ? organization.profilePhotoId : host && host.profilePhotoId ? host.profilePhotoId : null,
     hostPhotoBlurhash: organization && organization.profilePhotoBlurhash ? organization.profilePhotoBlurhash : host && host.profilePhotoBlurhash ? host.profilePhotoBlurhash : null,
     categoryName: category?.label ?? "General",
-    categoryEmoji: category?.emoji ?? "",
+    categoryEmoji: category?.emoji ?? "",      
+    ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
+      return await transformTicketTier(ticketTier)
+    })),
+    hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
+      return transformCohost(cohost)
+    })),
+    location_label: event.location_label,
     start: moment.utc(event.start).toDate(),
     rsvps: rsvpCount,
     location: event.location,
