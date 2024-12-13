@@ -285,7 +285,7 @@ export async function translateSimpleEvent(event: Event) {
     ticketTiers: await Promise.all((await ticketTierService.getTicketTiers(event.id)).map(async (ticketTier) => {
       return await transformTicketTier(ticketTier)
     })),
-    hosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
+    cohosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
       return transformCohost(cohost)
     })),
     location_label: event.location_label,
