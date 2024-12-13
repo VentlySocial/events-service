@@ -288,6 +288,11 @@ export async function translateSimpleEvent(event: Event) {
     cohosts: await Promise.all((await eventCohostService.getCohostsByEvent(event.id)).map((cohost) => {
       return transformCohost(cohost)
     })),
+    attendees: await Promise.all((await rsvpService.getRsvps(event.id)).map(async (rsvp) => {
+      const user = await userService.getUser(rsvp.userId);
+      const simpleUser = userService.getSimpleUser(user);
+      return simpleUser;
+    })),
     location_label: event.location_label,
     start: moment.utc(event.start).toDate(),
     rsvps: rsvpCount,
