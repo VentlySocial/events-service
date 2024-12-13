@@ -1,5 +1,6 @@
 import EventCohost from "./eventCohost";
 import { Point } from "./point";
+import { SimpleUser } from "./simpleUser";
 import { TicketTier } from "./ticketTiers";
 
 export interface SimpleEvent {
@@ -16,5 +17,6 @@ export interface SimpleEvent {
   rsvps: number;
   ticketTiers: TicketTier[];
   cohosts: EventCohost[];
+  attendees: SimpleUser[];
   location: Point;
 }
