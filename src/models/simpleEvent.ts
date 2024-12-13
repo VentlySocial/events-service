@@ -15,6 +15,6 @@ export interface SimpleEvent {
   start: Date;
   rsvps: number;
   ticketTiers: TicketTier[];
-  hosts: EventCohost[];
+  cohosts: EventCohost[];
   location: Point;
 }
