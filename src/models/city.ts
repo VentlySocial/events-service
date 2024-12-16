@@ -65,6 +65,5 @@ City.init({
   ]
 });
 
-City.sync({alter: true})
 
 export default City;
