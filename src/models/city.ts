@@ -45,6 +45,14 @@ City.init({
     type: DataTypes.BOOLEAN,
     allowNull: false,
     defaultValue: true
+  },
+  headerPhotoId: {
+    type: DataTypes.STRING(64),
+    allowNull: true
+  },
+  description: {
+    type: DataTypes.STRING(256),
+    allowNull: true
   }
 }, {
   sequelize,
