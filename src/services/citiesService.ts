@@ -11,11 +11,6 @@ export class CitiesService {
 
     private readonly DEFAULT_CITY_UUID = '550e8400-e29b-41d4-a716-446655440000';
 
-    async resetCache(): Promise<void> {
-        this.cityCache = {};
-        this.cityUuidCache = {};
-    }
-
     async getCityByUuid(uuid: string): Promise<City | null> {
         if (this.cityUuidCache[uuid]) {
             return this.cityUuidCache[uuid];
@@ -61,4 +56,3 @@ export class CitiesService {
 }
 
 export const citiesService = new CitiesService();
-citiesService.resetCache()
