@@ -11,6 +11,8 @@ export class City extends Model {
   public timezone!: number;
   public createdAt!: Date;
   public updatedAt!: Date;
+  public headerPhotoId!: string;
+  public description!: string;
 }
 
 

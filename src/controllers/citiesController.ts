@@ -97,7 +97,9 @@ export class CitiesController {
           res.json({
             uuid: city.uuid,
             name: city.name,
-            timezone: city.timezone
+            timezone: city.timezone,
+            headerPhotoId: city.headerPhotoId,
+            description: city.description
           });
         } else {
           res.status(404).json({ error: 'Not within a supported city.' });
