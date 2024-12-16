@@ -21,7 +21,9 @@ export class CitiesController {
         res.json({
           uuid: city.uuid,
           name: city.name,
-          timezone: city.timezone
+          timezone: city.timezone,
+          photoHeaderId: city.headerPhotoId,
+          description: city.description
         });
       } else {
         res.status(404).json({ error: 'No supported city found.' });
@@ -38,7 +40,9 @@ export class CitiesController {
         res.json({
           uuid: city.uuid,
           name: city.name,
-          timezone: city.timezone
+          timezone: city.timezone,
+          photoHeaderId: city.headerPhotoId,
+          description: city.description
         });
       }
     }
@@ -127,7 +131,9 @@ export class CitiesController {
             return {
               uuid: city.uuid,
               name: city.name,
-              timezone: city.timezone
+              timezone: city.timezone,
+              photoHeaderId: city.headerPhotoId,
+              description: city.description
             }
           }));
         }
@@ -152,7 +158,9 @@ export class CitiesController {
         return {
           uuid: city.uuid,
           name: city.name,
-          timezone: city.timezone
+          timezone: city.timezone,
+          photoHeaderId: city.headerPhotoId,
+          description: city.description
         }
       });
     } catch (error) {
