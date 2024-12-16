@@ -5,6 +5,7 @@ import axios from 'axios';
 import services from '../config/services';
 import systemAuthToken from '../utils/systemAuthToken';
 import { SimpleOrganization } from '../models/simpleOrganization';
+import { SimpleUser } from '../models/simpleUser';
 
 export class OrganizationService {
     private orgCache: LRUCache<string, SimpleOrganization>;
@@ -50,6 +51,15 @@ export class OrganizationService {
                 Authorization: `Bearer ` + systemAuthToken
             }
         });
+    }
+
+    async getOrganizationFollowers(organizationId: string): Promise<SimpleUser[]> {
+        const response = await axios.get(`${services.userDataServiceUrl}/organizations/${organizationId}/followers?limit=100000&offset=0`, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+        return response.data;
     }
     
 }

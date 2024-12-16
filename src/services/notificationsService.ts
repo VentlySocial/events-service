@@ -74,7 +74,7 @@ export class NotificationsService {
     async createSMSMessage(userId:string, message: string) {
         try {
             await axios.post(`${this.notificationsServiceUrl}/internal/send-sms-message`, {
-                userId: userId,
+                uuid: userId,
                 message: message
             }, {
                 headers: {

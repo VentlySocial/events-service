@@ -11,6 +11,7 @@ import { organizationService } from '../services/organizationService';
 import eventCohostService from '../services/eventCohostService';
 import { notificationsService } from '../services/notificationsService';
 import userService from '../services/userService';
+import config from '../config/config';
 
 export class PostsController {
   async createCityPost(req: AuthenticatedRequest, res: Response) {
@@ -44,6 +45,7 @@ export class PostsController {
     try {
       const userId = req.user?.uuid!
       const eventUuid = req.params.uuid;
+
       const eventId = await eventService.getEventIdByUuid(eventUuid);
       if (!eventId) {
         return res.status(404).json({ error: 'Event not found' });
@@ -54,15 +56,20 @@ export class PostsController {
       }
       const newPost: NewPost = req.body;
 
+      console.log(newPost);
+
       const post: Partial<Post> = { text: newPost.text, userId: req.user!.uuid, photoId: newPost.photoId, photoBlurHash: newPost.photoBlurHash, cityId: event.cityId, postedOn: new Date(), postTypeId: 1, uuid: uuidv4(), parentId: null, eventId: eventId, organizationId: event.organizationId };
 
       const createdPost = await postsService.createPost(post);
 
-      if(newPost.sendSMS && await eventCohostService.isUserCohost(eventId, userId) ) {
-        notificationsService.createSMSQueueEntry({
+      if(newPost.sendSMS) {
+
+
+        console.log('sending sms');
+        await notificationsService.createSMSQueueEntry({
           uuid: uuidv4(),
           eventId: eventUuid,
-          message: `${req.user?.firstName}`
+          message: `${req.user?.firstName} has sent a message about ${event.name}: ${newPost.text.length > 100 ? newPost.text.substring(0, 100) + '...' : newPost.text}\n\nRead more at Vently: https://${config.webdomain}/e/${event.shortUrl}#t`
         }
         )
       }

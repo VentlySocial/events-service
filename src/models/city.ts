@@ -11,6 +11,8 @@ export class City extends Model {
   public timezone!: number;
   public createdAt!: Date;
   public updatedAt!: Date;
+  public headerPhotoId!: string;
+  public description!: string;
 }
 
 
@@ -43,6 +45,14 @@ City.init({
     type: DataTypes.BOOLEAN,
     allowNull: false,
     defaultValue: true
+  },
+  headerPhotoId: {
+    type: DataTypes.STRING(64),
+    allowNull: true
+  },
+  description: {
+    type: DataTypes.STRING(256),
+    allowNull: true
   }
 }, {
   sequelize,
@@ -54,5 +64,6 @@ City.init({
     }
   ]
 });
+
 
 export default City;

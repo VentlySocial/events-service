@@ -1,4 +1,7 @@
+import EventCohost from "./eventCohost";
 import { Point } from "./point";
+import { SimpleUser } from "./simpleUser";
+import { TicketTier } from "./ticketTiers";
 
 export interface SimpleEvent {
   id: string;
@@ -12,5 +15,8 @@ export interface SimpleEvent {
   categoryEmoji: string;
   start: Date;
   rsvps: number;
+  ticketTiers: TicketTier[];
+  cohosts: EventCohost[];
+  attendees: SimpleUser[];
   location: Point;
 }
