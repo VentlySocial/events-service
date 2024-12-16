@@ -22,7 +22,7 @@ export class CitiesController {
           uuid: city.uuid,
           name: city.name,
           timezone: city.timezone,
-          photoHeaderId: city.headerPhotoId,
+          headerPhotoId: city.headerPhotoId,
           description: city.description
         });
       } else {
@@ -41,7 +41,7 @@ export class CitiesController {
           uuid: city.uuid,
           name: city.name,
           timezone: city.timezone,
-          photoHeaderId: city.headerPhotoId,
+          headerPhotoId: city.headerPhotoId,
           description: city.description
         });
       }
@@ -132,7 +132,7 @@ export class CitiesController {
               uuid: city.uuid,
               name: city.name,
               timezone: city.timezone,
-              photoHeaderId: city.headerPhotoId,
+              headerPhotoId: city.headerPhotoId,
               description: city.description
             }
           }));
@@ -159,7 +159,7 @@ export class CitiesController {
           uuid: city.uuid,
           name: city.name,
           timezone: city.timezone,
-          photoHeaderId: city.headerPhotoId,
+          headerPhotoId: city.headerPhotoId,
           description: city.description
         }
       });
