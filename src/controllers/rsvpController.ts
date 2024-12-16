@@ -100,17 +100,29 @@ export const getRsvpsByEvent = async (req: AuthenticatedRequest, res: Response, 
     try {
         const rsvps = await rsvpService.getRsvps(await eventService.getEventIdByUuid(eventId));
 
-        const followingStatuses = await userService.getBatchFollowingStatus(req.user!.uuid, rsvps.map(rsvp => rsvp.userId));
+        if (req.user && req.user.uuid) {
+            const followingStatuses = await userService.getBatchFollowingStatus(req.user!.uuid, rsvps.map(rsvp => rsvp.userId));
 
-        const response = await Promise.all(rsvps.slice(offset, offset + limit).map(async (rsvp) => {
-            const user = await userService.getUser(rsvp.userId);
-            const transformedUser = transformToSimpleUser(user);
-            return {
-                ...transformedUser,
-                isFollowing: followingStatuses.find(status => status.id === rsvp.userId)?.isFollowing
-            };
-        }));
-        res.status(200).json(response);
+            const response = await Promise.all(rsvps.slice(offset, offset + limit).map(async (rsvp) => {
+                const user = await userService.getUser(rsvp.userId);
+                const transformedUser = transformToSimpleUser(user);
+                return {
+                    ...transformedUser,
+                    isFollowing: followingStatuses.find(status => status.id === rsvp.userId)?.isFollowing
+                };
+            }));
+            res.status(200).json(response);
+        } else {
+            const response = await Promise.all(rsvps.slice(offset, offset + limit).map(async (rsvp) => {
+                const user = await userService.getUser(rsvp.userId);
+                const transformedUser = transformToSimpleUser(user);
+                return {
+                    ...transformedUser,
+                    isFollowing: false
+                };
+            }));
+            res.status(200).json(response);
+        }
     } catch (error: any) {
         console.error(error);
         res.status(400).json({ message: error.message });

@@ -1,46 +1,70 @@
-import { transformToSimpleUser, User } from '../models/user';
-import { Event } from '../models/event';
-import { Invitation } from '../models/invitation';
-import { Op } from 'sequelize';
 import { eventService } from './eventService';
-import { eventsListingService, PastEventFilter } from './eventsListingService';
-import { rsvpService } from './rsvpService';
-import { ContactList } from '../models/contactList';
 import userService from './userService';
-
+import { SimpleUser } from '../models/simpleUser';
+import eventCohostService from './eventCohostService';
+import { organizationService } from './organizationService';
 class ContactsService {
 
-    async getContacts(userId?: string, organizationId?: string): Promise<ContactList[]> {
+    async getContacts(eventId: number): Promise<SimpleUser[]> {
 
-        const myEvents = await eventsListingService.getEventsUserOrOrganizationIsCoHostOrOrganizerOf(100, 0, PastEventFilter.PAST, false, userId, organizationId);
-        var results = await Promise.all(myEvents.map(async (evt) => {
-            const attendees = await Promise.all((await rsvpService.getRsvps(evt.id)).map(async (rsvp) => {
-                try {
-                    const user = await userService.getUser(rsvp.userId);
-                    return transformToSimpleUser(user);
-                } catch (error) {
-                    console.error(`Failed to get user ${rsvp.userId}:`, error);
-                    return null;
-                }
-            }));
+        const contactIds: string[] = [];
+        const contacts: SimpleUser[] = [];      
 
-            // Filter out null values and cast to SimpleUser[]
-            const validAttendees = attendees.filter((attendee): attendee is NonNullable<typeof attendee> => attendee !== null);
-
-            return {
-                id: evt.uuid,
-                name: evt.name,
-                attendees: validAttendees
-            };
-        }));
-
-        results = results.filter((result) => result.attendees.length > 0);
-
-        if (results.length > 0) {
-            return results;
+        const event = await eventService.getEvent(eventId);
+        if (!event) {
+            throw new Error('Event not found');
         }
 
-        return [];
+        if (event.userId) {
+            const followers = await userService.getUserFollowers(event.userId);
+            for (const follower of followers) {
+                if (follower && follower.uuid) {
+                    if (!contactIds.includes(follower.uuid)) {
+                        contactIds.push(follower.uuid);
+                        contacts.push(follower);
+                    }
+                }
+            }
+        }
+
+        if (event.organizationId) {
+            const followers = await organizationService.getOrganizationFollowers(event.organizationId);
+            for (const follower of followers) {
+                if (follower && follower.uuid) {
+                    if (!contactIds.includes(follower.uuid)) {
+                        contactIds.push(follower.uuid);
+                        contacts.push(follower);
+                    }
+                }
+            }
+        }
+
+        const cohosts = await eventCohostService.getCohostsByEvent(eventId);
+        for (const cohost of cohosts) {
+            if (cohost.userId && cohost.userId !== event.userId) {
+                const followers = await userService.getUserFollowers(cohost.userId);
+                for (const follower of followers) {
+                    if (follower && follower.uuid) {
+                        if (!contactIds.includes(follower.uuid)) {
+                            contactIds.push(follower.uuid);
+                            contacts.push(follower);
+                        }
+                    }
+                }
+            } else if (cohost.organizationId && event.organizationId && cohost.organizationId !== event.organizationId) {
+                const followers = await organizationService.getOrganizationFollowers(cohost.organizationId);
+                for (const follower of followers) {
+                    if (follower && follower.uuid) {
+                    if (!contactIds.includes(follower.uuid)) {
+                        contactIds.push(follower.uuid);
+                        contacts.push(follower);
+                        }
+                    }   
+                }
+            }
+        }
+
+        return contacts;
     }
 
 }
