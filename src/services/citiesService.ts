@@ -61,3 +61,4 @@ export class CitiesService {
 }
 
 export const citiesService = new CitiesService();
+citiesService.resetCache()
